@@ -413,6 +413,25 @@ Layered feedback for code quality, matching the backpressure philosophy.
 | Pre-commit | Ruff, basedbasedpyright, Radon, Bandit, Semgrep | git commit | Block bad code |
 | On-demand | Hypothesis, CrossHair | CI | Deep verification |
 
+### CrossHair Contracts (Required)
+
+All domain functions must have contracts (preconditions/postconditions) verified by CrossHair. Contracts document invariants and enable symbolic execution to find edge cases Hypothesis might miss.
+
+```python
+# Example contract pattern
+def compute_something(x: int, y: int) -> int:
+    """
+    Compute result with verified contracts.
+
+    pre: x >= 0
+    pre: y > 0
+    post: __return__ >= 0
+    """
+    ...
+```
+
+Domain functions without contracts fail the quality gate.
+
 ### Frontend (TypeScript)
 
 | Layer | Tool | Trigger | Purpose |

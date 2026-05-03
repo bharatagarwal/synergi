@@ -1,7 +1,11 @@
 repos:
   - repo: local
     hooks:
-      # Backend - Ruff lint
+      # ============================================================
+      # PRE-COMMIT (fast, <5s total) - runs on every commit
+      # ============================================================
+
+      # Backend - Ruff lint + format
       - id: ruff
         name: ruff lint
         entry: bash -c 'cd backend && uv run ruff check --fix src/ tests/'
@@ -9,7 +13,6 @@ repos:
         types: [python]
         pass_filenames: false
 
-      # Backend - Ruff format
       - id: ruff-format
         name: ruff format
         entry: bash -c 'cd backend && uv run ruff format src/ tests/'
@@ -17,39 +20,7 @@ repos:
         types: [python]
         pass_filenames: false
 
-      # Backend - basedpyright
-      - id: basedpyright
-        name: basedpyright
-        entry: bash -c 'cd backend && uv run basedpyright src/'
-        language: system
-        types: [python]
-        pass_filenames: false
-
-      # Backend - Radon complexity
-      - id: radon
-        name: radon complexity
-        entry: bash -c 'cd backend && uv run radon cc src/ -s -n C --total-average'
-        language: system
-        types: [python]
-        pass_filenames: false
-
-      # Backend - Bandit security
-      - id: bandit
-        name: bandit security
-        entry: bash -c 'cd backend && uv run bandit -r src/ -q'
-        language: system
-        types: [python]
-        pass_filenames: false
-
-      # Backend - Semgrep security
-      - id: semgrep
-        name: semgrep security
-        entry: bash -c 'cd backend && uv run semgrep scan --config auto src/ --quiet'
-        language: system
-        types: [python]
-        pass_filenames: false
-
-      # Frontend - Biome
+      # Frontend - Biome lint + format
       - id: biome
         name: biome
         entry: bash -c 'cd frontend && bun run check:fix'
@@ -57,10 +28,86 @@ repos:
         types: [ts, tsx]
         pass_filenames: false
 
-      # Frontend - TypeScript
+      # ============================================================
+      # PRE-PUSH (thorough, <60s) - runs before pushing
+      # ============================================================
+
+      # Backend - Type checking
+      - id: basedpyright
+        name: basedpyright
+        entry: bash -c 'cd backend && uv run basedpyright src/'
+        language: system
+        types: [python]
+        pass_filenames: false
+        stages: [pre-push]
+
+      # Backend - Complexity
+      - id: radon
+        name: radon complexity
+        entry: bash -c 'cd backend && uv run radon cc src/ -s -n C --total-average'
+        language: system
+        types: [python]
+        pass_filenames: false
+        stages: [pre-push]
+
+      # Backend - Security
+      - id: bandit
+        name: bandit security
+        entry: bash -c 'cd backend && uv run bandit -r src/ -q'
+        language: system
+        types: [python]
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: semgrep
+        name: semgrep security
+        entry: bash -c 'cd backend && uv run semgrep scan --config auto src/ --quiet'
+        language: system
+        types: [python]
+        pass_filenames: false
+        stages: [pre-push]
+
+      # Backend - Tests
+      - id: pytest
+        name: pytest
+        entry: bash -c 'cd backend && uv run pytest tests/ -q'
+        language: system
+        types: [python]
+        pass_filenames: false
+        stages: [pre-push]
+
+      # Frontend - Type checking
       - id: tsc
         name: typescript
         entry: bash -c 'cd frontend && bunx tsc --noEmit'
         language: system
         types: [ts, tsx]
         pass_filenames: false
+        stages: [pre-push]
+
+      # Frontend - Complexity
+      - id: eslint-complexity
+        name: eslint complexity
+        entry: bash -c 'cd frontend && bun run complexity'
+        language: system
+        types: [ts, tsx]
+        pass_filenames: false
+        stages: [pre-push]
+
+      # Frontend - Dead code
+      - id: knip
+        name: knip dead code
+        entry: bash -c 'cd frontend && bun run deadcode'
+        language: system
+        types: [ts, tsx]
+        pass_filenames: false
+        stages: [pre-push]
+
+      # Frontend - Tests
+      - id: vitest
+        name: vitest
+        entry: bash -c 'cd frontend && bun run test'
+        language: system
+        types: [ts, tsx]
+        pass_filenames: false
+        stages: [pre-push]
