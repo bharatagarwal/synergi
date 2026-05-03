@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Gi body -->
+  <path d="M16 20L24 12H40L48 20V56H16V20Z" fill="white" stroke="black" stroke-width="3"/>
+
+  <!-- Left lapel -->
+  <path d="M24 12L32 28L24 28V12Z" fill="white" stroke="black" stroke-width="2"/>
+
+  <!-- Right lapel -->
+  <path d="M40 12L32 28L40 28V12Z" fill="white" stroke="black" stroke-width="2"/>
+
+  <!-- V-neck opening -->
+  <path d="M24 12L32 28L40 12" fill="none" stroke="black" stroke-width="2"/>
+
+  <!-- Left sleeve -->
+  <path d="M16 20L4 28L8 36L16 32" fill="white" stroke="black" stroke-width="3"/>
+
+  <!-- Right sleeve -->
+  <path d="M48 20L60 28L56 36L48 32" fill="white" stroke="black" stroke-width="3"/>
+
+  <!-- Orange belt -->
+  <rect x="14" y="36" width="36" height="8" fill="#ff6600" stroke="black" stroke-width="2"/>
+
+  <!-- Belt knot center -->
+  <rect x="28" y="34" width="8" height="12" fill="#ff6600" stroke="black" stroke-width="2"/>
+
+  <!-- Belt tail left -->
+  <path d="M28 46L24 56L28 54V46Z" fill="#ff6600" stroke="black" stroke-width="1.5"/>
+
+  <!-- Belt tail right -->
+  <path d="M36 46L40 56L36 54V46Z" fill="#ff6600" stroke="black" stroke-width="1.5"/>
+</svg>

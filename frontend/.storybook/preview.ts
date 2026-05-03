@@ -4,12 +4,13 @@ import "../src/index.css";
 const preview: Preview = {
   parameters: {
     backgrounds: {
-      default: "dark",
+      default: "light",
       values: [
-        { name: "dark", value: "#030712" },
-        { name: "light", value: "#ffffff" },
+        { name: "light", value: "#fafaf9" },
+        { name: "white", value: "#ffffff" },
       ],
     },
+    layout: "centered",
   },
 };
 
