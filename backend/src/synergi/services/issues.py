@@ -147,7 +147,7 @@ class IssueService:
             compute_issue_update_logs(
                 actor_id=actor_id,
                 old_status=issue.status,
-                new_status=update_data.get("status"),
+                new_status=None,
                 old_priority=issue.priority,
                 new_priority=update_data.get("priority"),
             )

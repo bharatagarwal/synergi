@@ -70,9 +70,6 @@ describe("Schema property tests", () => {
           description: fc.option(fc.string({ maxLength: 1000 }), {
             nil: undefined,
           }),
-          status: fc.option(fc.constantFrom("todo", "in_progress", "done"), {
-            nil: undefined,
-          }),
           priority: fc.option(fc.constantFrom("p0", "p1", "p2"), {
             nil: undefined,
           }),

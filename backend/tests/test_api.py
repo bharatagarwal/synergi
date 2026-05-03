@@ -196,7 +196,23 @@ class TestIssueEndpoints:
         response = client.patch(
             f"/issues/{key}",
             params={"actor_id": user_id},
-            json={"status": "done"},
+            json={"priority": "p0"},
+        )
+        assert response.status_code == 200
+        assert response.json()["priority"] == "p0"
+
+    def test_reorder_issue_changes_status(self, client: TestClient) -> None:
+        user_id = self._create_user(client)
+        create_resp = client.post(
+            "/issues/",
+            params={"created_by_id": user_id},
+            json={"title": "Fix bug"},
+        )
+        key = create_resp.json()["key"]
+        response = client.post(
+            f"/issues/{key}/reorder",
+            params={"actor_id": user_id},
+            json={"before_key": None, "target_status": "done"},
         )
         assert response.status_code == 200
         assert response.json()["status"] == "done"

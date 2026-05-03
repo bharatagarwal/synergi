@@ -115,11 +115,10 @@ def update_issue(
     actor: str = typer.Option(..., help="Actor user ID"),
     title: str | None = typer.Option(None, help="New title"),
     description: str | None = typer.Option(None, help="New description"),
-    status: str | None = typer.Option(None, help="New status"),
     priority: str | None = typer.Option(None, help="New priority"),
     assignee: str | None = typer.Option(None, help="New assignee ID (or 'none')"),
 ) -> None:
-    """Update an issue."""
+    """Update issue metadata. For status transitions, use ``reorder``."""
     with SessionLocal() as db:
         try:
             update_data: dict[str, Any] = {}
@@ -127,8 +126,6 @@ def update_issue(
                 update_data["title"] = title
             if description is not None:
                 update_data["description"] = description
-            if status:
-                update_data["status"] = Status(status)
             if priority:
                 update_data["priority"] = Priority(priority)
             if assignee is not None:
@@ -138,6 +135,32 @@ def update_issue(
 
             issue = IssueService(db).update_issue(
                 key, IssueUpdate(**update_data), UUID(actor)
+            )
+            typer.echo(json.dumps(_issue_to_dict(issue), indent=2))
+        except (IssueNotFoundError, UserNotFoundError) as e:
+            _handle_error(e)
+
+
+@app.command("reorder")
+def reorder_issue(
+    key: str = typer.Argument(..., help="Issue key to move"),
+    actor: str = typer.Option(..., help="Actor user ID"),
+    before: str | None = typer.Option(
+        None, help="Insert above this issue key; omit to append at bottom"
+    ),
+    status: str | None = typer.Option(
+        None, help="Move to this status (todo|in_progress|done)"
+    ),
+) -> None:
+    """Reorder an issue within its column or move it across columns."""
+    with SessionLocal() as db:
+        try:
+            target_status = Status(status) if status else None
+            issue = IssueService(db).reorder_issue(
+                key,
+                before_key=before,
+                actor_id=UUID(actor),
+                target_status=target_status,
             )
             typer.echo(json.dumps(_issue_to_dict(issue), indent=2))
         except (IssueNotFoundError, UserNotFoundError) as e:

@@ -151,7 +151,9 @@ class TestIssueService:
         service = IssueService(db)
         issue1 = service.create_issue(IssueCreate(title="First"), created_by_id=user.id)
         service.create_issue(IssueCreate(title="Second"), created_by_id=user.id)
-        service.update_issue(issue1.key, IssueUpdate(status=Status.DONE), user.id)
+        service.reorder_issue(
+            issue1.key, before_key=None, actor_id=user.id, target_status=Status.DONE
+        )
 
         todo_issues = service.list_issues(status=Status.TODO)
         done_issues = service.list_issues(status=Status.DONE)
@@ -175,25 +177,25 @@ class TestIssueService:
         assert len(alice_issues) == 1
         assert alice_issues[0].title == "Alice's task"
 
-    def test_update_issue_status(self, db: Session) -> None:
+    def test_update_issue_priority(self, db: Session) -> None:
         user = self._create_user(db)
         service = IssueService(db)
         issue = service.create_issue(IssueCreate(title="Task"), created_by_id=user.id)
 
         updated = service.update_issue(
-            issue.key, IssueUpdate(status=Status.IN_PROGRESS), user.id
+            issue.key, IssueUpdate(priority=Priority.P0), user.id
         )
-        assert updated.status == Status.IN_PROGRESS
+        assert updated.priority == Priority.P0
 
-    def test_update_issue_creates_activity_log(self, db: Session) -> None:
+    def test_update_issue_creates_priority_activity_log(self, db: Session) -> None:
         user = self._create_user(db)
         service = IssueService(db)
         issue = service.create_issue(IssueCreate(title="Task"), created_by_id=user.id)
-        service.update_issue(issue.key, IssueUpdate(status=Status.DONE), user.id)
+        service.update_issue(issue.key, IssueUpdate(priority=Priority.P0), user.id)
 
         activity = service.get_activity(issue.key)
         actions = [log.action.value for log in activity]
-        assert "status_changed" in actions
+        assert "priority_changed" in actions
 
     def test_update_issue_assignee(self, db: Session) -> None:
         creator = self._create_user(db, "Creator")

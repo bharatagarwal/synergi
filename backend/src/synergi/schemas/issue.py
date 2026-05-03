@@ -18,9 +18,11 @@ class IssueCreate(IssueBase):
 
 
 class IssueUpdate(BaseModel):
+    """Partial update for issue metadata. Status changes are not accepted —
+    use ``POST /issues/{key}/reorder`` so position and status stay coherent."""
+
     title: str | None = None
     description: str | None = None
-    status: Status | None = None
     priority: Priority | None = None
     assignee_id: UUID | None = None
 

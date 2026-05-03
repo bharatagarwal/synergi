@@ -196,7 +196,7 @@ class TestIssuesCLI:
         assert result.exit_code == 1
         assert "Error" in result.stdout
 
-    def test_update_issue_status(
+    def test_reorder_issue_changes_status(
         self, mock_db: Session, mock_session_local: type
     ) -> None:
         user = self._create_user(mock_db)
@@ -216,7 +216,7 @@ class TestIssuesCLI:
             app,
             [
                 "issues",
-                "update",
+                "reorder",
                 key,
                 "--actor",
                 str(user.id),

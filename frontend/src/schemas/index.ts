@@ -71,10 +71,11 @@ export const IssueCreate = z.object({
 });
 export type IssueCreate = z.infer<typeof IssueCreate>;
 
+// Status changes flow through useReorderIssue (POST /issues/:key/reorder)
+// to keep position and status coherent — IssueUpdate is metadata-only.
 export const IssueUpdate = z.object({
   title: z.string().min(1).optional(),
   description: z.string().optional(),
-  status: Status.optional(),
   priority: Priority.optional(),
   assignee_id: z.string().uuid().nullable().optional(),
 });

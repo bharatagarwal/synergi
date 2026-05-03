@@ -150,12 +150,12 @@ class TestCLIIssueFlowE2E:
         issues = json.loads(list_result.stdout)
         assert any(i["key"] == issue_key for i in issues)
 
-        # Update status
-        update_result = run_cli.invoke(
+        # Move to a new column via reorder
+        reorder_result = run_cli.invoke(
             app,
             [
                 "issues",
-                "update",
+                "reorder",
                 issue_key,
                 "--actor",
                 user_id,
@@ -164,9 +164,9 @@ class TestCLIIssueFlowE2E:
             ],
             env=cli_env,
         )
-        assert update_result.exit_code == 0
-        updated = json.loads(update_result.stdout)
-        assert updated["status"] == "in_progress"
+        assert reorder_result.exit_code == 0
+        moved = json.loads(reorder_result.stdout)
+        assert moved["status"] == "in_progress"
 
         # Add comment
         comment_result = run_cli.invoke(

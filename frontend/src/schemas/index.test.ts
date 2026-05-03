@@ -103,8 +103,8 @@ describe("IssueCreate schema", () => {
 
 describe("IssueUpdate schema", () => {
   it("allows partial updates", () => {
-    const update = IssueUpdate.parse({ status: "done" });
-    expect(update.status).toBe("done");
+    const update = IssueUpdate.parse({ priority: "p0" });
+    expect(update.priority).toBe("p0");
     expect(update.title).toBeUndefined();
   });
 

@@ -96,14 +96,14 @@ class TestIssueFlowE2E:
         issues = list_resp.json()
         assert any(i["key"] == issue_key for i in issues)
 
-        # Update issue status
-        update_resp = e2e_client.patch(
-            f"/issues/{issue_key}",
+        # Move issue to a new column via reorder
+        reorder_resp = e2e_client.post(
+            f"/issues/{issue_key}/reorder",
             params={"actor_id": user_id},
-            json={"status": "in_progress"},
+            json={"before_key": None, "target_status": "in_progress"},
         )
-        assert update_resp.status_code == 200
-        assert update_resp.json()["status"] == "in_progress"
+        assert reorder_resp.status_code == 200
+        assert reorder_resp.json()["status"] == "in_progress"
 
         # Add comment
         comment_resp = e2e_client.post(
@@ -203,10 +203,10 @@ class TestErrorHandlingE2E:
         )
         issue_key = issue_resp.json()["key"]
 
-        # Try invalid status
-        update_resp = e2e_client.patch(
-            f"/issues/{issue_key}",
+        # Try invalid status via reorder
+        reorder_resp = e2e_client.post(
+            f"/issues/{issue_key}/reorder",
             params={"actor_id": user_id},
-            json={"status": "invalid_status"},
+            json={"before_key": None, "target_status": "invalid_status"},
         )
-        assert update_resp.status_code == 422
+        assert reorder_resp.status_code == 422
