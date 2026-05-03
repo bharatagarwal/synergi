@@ -5,7 +5,7 @@ import {
   createRootRoute,
   createRouter,
 } from "@tanstack/react-router";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -98,10 +98,11 @@ describe("IssueDetail", () => {
     const editButton = await screen.findByRole("button", { name: /edit/i });
     await user.click(editButton);
 
-    // This test WILL FAIL until Edit functionality is implemented
-    // The dialog should appear with "Edit Issue" title
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText(/edit issue/i)).toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("heading", { name: /edit issue/i }),
+    ).toBeInTheDocument();
   });
 
   it("transitions from loading to content", async () => {

@@ -27,6 +27,7 @@ const mockIssue: IssueDetail = {
   description: "Test description",
   status: "todo",
   priority: "p1",
+  position: 1000,
   created_by_id: "user-1",
   assignee_id: null,
   created_by: { id: "user-1", name: "Test User" },
@@ -90,7 +91,7 @@ describe("EditIssueDialog", () => {
 
   it("renders dialog title", () => {
     renderDialog();
-    expect(screen.getByText("Edit Issue")).toBeInTheDocument();
+    expect(screen.getByText(/edit issue/i)).toBeInTheDocument();
   });
 
   it("renders issue key in description", () => {
@@ -106,14 +107,14 @@ describe("EditIssueDialog", () => {
   it("renders priority select", () => {
     renderDialog();
     expect(
-      screen.getByRole("combobox", { name: /priority/i }),
+      screen.getByRole("button", { name: /priority/i }),
     ).toBeInTheDocument();
   });
 
   it("renders assignee select", () => {
     renderDialog();
     expect(
-      screen.getByRole("combobox", { name: /assignee/i }),
+      screen.getByRole("button", { name: /assignee/i }),
     ).toBeInTheDocument();
   });
 
@@ -179,7 +180,9 @@ describe("EditIssueDialog", () => {
     const saveButton = screen.getByRole("button", { name: /save/i });
     await user.click(saveButton);
 
-    expect(screen.getByRole("button", { name: "..." })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /save/i })).toBeDisabled();
+    });
   });
 
   it("pre-fills assignee when issue has one", () => {
@@ -189,7 +192,7 @@ describe("EditIssueDialog", () => {
     };
     renderDialog(issueWithAssignee);
     expect(
-      screen.getByRole("combobox", { name: /assignee/i }),
+      screen.getByRole("button", { name: /assignee/i }),
     ).toBeInTheDocument();
   });
 });

@@ -12,10 +12,15 @@ import { BoardProvider } from "./board-context";
 import { Column } from "./column";
 
 const mockBoardContext = {
-  dragState: { draggedKey: null, dropTargetStatus: null },
+  dragState: {
+    draggedKey: null,
+    dropTargetStatus: null,
+    dropTargetKey: null,
+  },
   onDragStart: () => {},
   onDragEnd: () => {},
   onDragOver: () => {},
+  onDragOverCard: () => {},
   onDragLeave: () => {},
   onDrop: () => {},
   onKeyboardMove: () => {},
@@ -27,7 +32,7 @@ function createStoryRouter(
 ) {
   const contextValue = {
     ...mockBoardContext,
-    dragState: { draggedKey: null, dropTargetStatus },
+    dragState: { draggedKey: null, dropTargetStatus, dropTargetKey: null },
   };
   const rootRoute = createRootRoute({
     component: () => (
@@ -70,6 +75,7 @@ const mockIssues = [
     description: "",
     status: "todo" as const,
     priority: "p1" as const,
+    position: 1000,
     created_by_id: "user-1",
     assignee_id: null,
     created_at: new Date().toISOString(),
@@ -82,6 +88,7 @@ const mockIssues = [
     description: "",
     status: "todo" as const,
     priority: "p0" as const,
+    position: 2000,
     created_by_id: "user-1",
     assignee_id: null,
     created_at: new Date().toISOString(),
@@ -94,6 +101,7 @@ const mockIssues = [
     description: "",
     status: "todo" as const,
     priority: "p2" as const,
+    position: 3000,
     created_by_id: "user-1",
     assignee_id: null,
     created_at: new Date().toISOString(),

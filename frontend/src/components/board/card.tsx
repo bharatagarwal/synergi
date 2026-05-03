@@ -7,10 +7,25 @@ interface CardProps {
   issue: Issue;
 }
 
-const priorityConfig: Record<Priority, { bg: string; label: string }> = {
-  p0: { bg: "bg-[#ff0000]", label: "P0" },
-  p1: { bg: "bg-[#ffcc00]", label: "P1" },
-  p2: { bg: "bg-[#00ccff]", label: "P2" },
+const priorityConfig: Record<
+  Priority,
+  { dot: string; chip: string; label: string }
+> = {
+  p0: {
+    dot: "bg-[#ef4444]",
+    chip: "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200",
+    label: "P0",
+  },
+  p1: {
+    dot: "bg-[#f59e0b]",
+    chip: "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200",
+    label: "P1",
+  },
+  p2: {
+    dot: "bg-[#71717a]",
+    chip: "bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200",
+    label: "P2",
+  },
 };
 
 const STATUSES: Status[] = ["todo", "in_progress", "done"];
@@ -44,35 +59,36 @@ export function Card({ issue }: CardProps) {
       aria-label={`${issue.title}, ${issue.key}, priority ${priority.label}. Use arrow keys to move.`}
       aria-describedby={`card-${issue.key}-status`}
       className={cn(
-        "group block border-t-4 border-black bg-white p-4",
-        "hover:bg-black hover:text-white",
-        "focus:outline-none focus:ring-4 focus:ring-[#ff6600] focus:ring-inset",
+        "group relative block surface-card p-4",
+        "transition-all duration-150 ease-out",
+        "hover:border-zinc-300 hover:shadow-md hover:-translate-y-px",
+        "focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/40 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50",
         "cursor-grab active:cursor-grabbing",
-        "transition-all duration-100",
         isDragging && "opacity-50 rotate-2",
       )}
     >
       <span id={`card-${issue.key}-status`} className="sr-only">
         Status: {issue.status.replace("_", " ")}
       </span>
-      <div className="flex items-start gap-3">
-        <div
+      <div className="flex items-center justify-between mb-2.5">
+        <span className="key-mono">{issue.key}</span>
+        <span
           className={cn(
-            "mt-0.5 h-4 w-4 border-2 border-black flex-shrink-0",
-            priority.bg,
+            "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wide",
+            priority.chip,
           )}
-          aria-hidden="true"
-          title={priority.label}
-        />
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-bold leading-tight uppercase">
-            {issue.title}
-          </p>
-          <p className="text-xs mt-2 opacity-50 group-hover:opacity-100">
-            {issue.key}
-          </p>
-        </div>
+        >
+          <span
+            className={cn("h-1.5 w-1.5 rounded-full", priority.dot)}
+            aria-hidden="true"
+            title={priority.label}
+          />
+          {priority.label}
+        </span>
       </div>
+      <p className="text-[14px] font-medium leading-snug text-zinc-900 tracking-[-0.005em]">
+        {issue.title}
+      </p>
     </Link>
   );
 }

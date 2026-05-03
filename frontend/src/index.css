@@ -1,19 +1,42 @@
-@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  html,
+  body,
+  #root {
+    min-height: 100vh;
+  }
+
   body {
-    @apply antialiased bg-white text-black;
-    font-family: "Space Mono", ui-monospace, monospace;
-    font-weight: 400;
+    @apply antialiased text-zinc-900 font-sans;
+    background: radial-gradient(
+        ellipse 60% 50% at 18% 12%,
+        rgb(199 210 230 / 0.55) 0%,
+        transparent 62%
+      ),
+      radial-gradient(
+        ellipse 55% 45% at 85% 88%,
+        rgb(228 215 230 / 0.4) 0%,
+        transparent 62%
+      ),
+      radial-gradient(
+        ellipse 70% 55% at 50% 50%,
+        rgb(232 232 240 / 0.3) 0%,
+        transparent 70%
+      ), #f6f7fb;
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01", "cv11";
   }
 
   ::selection {
-    background: #ff6600;
-    color: black;
+    background: rgb(15 23 42 / 0.16);
+    color: #0f172a;
   }
 
   h1,
@@ -27,23 +50,28 @@
   }
 }
 
-@layer utilities {
-  .shadow-brutal {
-    box-shadow: 8px 8px 0 0 black;
+@layer components {
+  /* Top-level container surface — translucent over the page wash. */
+  .surface-glass {
+    @apply backdrop-blur-xl shadow-glass rounded-vivid;
+    background: rgb(255 255 255 / 0.72);
+    border: 1px solid rgb(255 255 255 / 0.95);
   }
-  .shadow-brutal:hover {
-    box-shadow: 8px 8px 0 0 #ff6600;
+
+  .surface-glass-strong {
+    @apply backdrop-blur-2xl shadow-glass-lg rounded-vivid;
+    background: rgb(255 255 255 / 0.82);
+    border: 1px solid rgb(255 255 255 / 0.95);
   }
-  .shadow-brutal-sm {
-    box-shadow: 4px 4px 0 0 black;
+
+  /* Item surface — flat, sits inside a glass container. No competing
+     shadow; the parent surface does the elevation. */
+  .surface-card {
+    @apply bg-white border border-zinc-200/80 rounded-xl;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
   }
-  .shadow-brutal-sm:hover {
-    box-shadow: 4px 4px 0 0 #ff6600;
-  }
-  .shadow-brutal-lg {
-    box-shadow: 12px 12px 0 0 black;
-  }
-  .shadow-brutal-lg:hover {
-    box-shadow: 12px 12px 0 0 #ff6600;
+
+  .key-mono {
+    @apply font-mono text-[11px] text-zinc-500 tracking-tight;
   }
 }

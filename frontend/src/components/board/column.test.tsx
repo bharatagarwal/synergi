@@ -93,17 +93,17 @@ describe("Column", () => {
 
   it("renders TODO column header", async () => {
     renderColumn("todo");
-    expect(await screen.findByText("TODO")).toBeInTheDocument();
+    expect(await screen.findByText(/^todo$/i)).toBeInTheDocument();
   });
 
   it("renders IN PROGRESS column header", async () => {
     renderColumn("in_progress", []);
-    expect(await screen.findByText("IN PROGRESS")).toBeInTheDocument();
+    expect(await screen.findByText(/^in progress$/i)).toBeInTheDocument();
   });
 
   it("renders DONE column header", async () => {
     renderColumn("done", []);
-    expect(await screen.findByText("DONE")).toBeInTheDocument();
+    expect(await screen.findByText(/^done$/i)).toBeInTheDocument();
   });
 
   it("renders issue count", async () => {
@@ -132,7 +132,7 @@ describe("Column", () => {
   it("applies drop target styles when being hovered during drag", async () => {
     renderColumn("todo", [], "todo");
     const section = await screen.findByRole("region");
-    expect(section).toHaveClass("bg-[#ff6600]");
+    expect(section).toHaveClass("ring-zinc-900/30");
   });
 
   it("calls onDragOver when dragging over", async () => {

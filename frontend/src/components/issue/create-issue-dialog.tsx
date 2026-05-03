@@ -1,24 +1,19 @@
+import {
+  Button,
+  Input,
+  Modal,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+  Select,
+  SelectItem,
+  Textarea,
+} from "@heroui/react";
 import { useMachine } from "@xstate/react";
 import { useCreateIssue, useUsers } from "../../api";
 import { issueFormMachine } from "../../machines";
-import { Button } from "../ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "../ui/dialog";
-import { Input } from "../ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
+import type { Priority } from "../../schemas";
 
 interface CreateIssueDialogProps {
   open: boolean;
@@ -73,102 +68,104 @@ export function CreateIssueDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>New Issue</DialogTitle>
-          <DialogDescription>Create a new issue.</DialogDescription>
-        </DialogHeader>
+    <Modal isOpen={open} onOpenChange={onOpenChange} size="lg">
+      <ModalContent className="surface-glass-strong">
+        <ModalHeader className="flex flex-col gap-1 border-b border-zinc-200/70">
+          <p className="key-mono uppercase tracking-[0.08em] text-zinc-500">
+            Create
+          </p>
+          <h2 className="text-xl font-bold tracking-tight text-zinc-900">
+            New issue
+          </h2>
+        </ModalHeader>
 
-        <div className="space-y-4">
+        <ModalBody className="gap-4 py-5">
           <Input
             label="Title"
+            labelPlacement="outside"
+            placeholder="What needs doing?"
             value={state.context.title}
-            onChange={(e) => send({ type: "SET_TITLE", value: e.target.value })}
-            error={state.context.errors.title}
-            placeholder="Issue title"
+            onValueChange={(value) => send({ type: "SET_TITLE", value })}
+            errorMessage={state.context.errors.title}
+            isInvalid={!!state.context.errors.title}
+            variant="bordered"
+            radius="md"
           />
 
-          <div className="flex flex-col gap-2">
-            <label
-              htmlFor="description"
-              className="text-xs font-bold uppercase tracking-wide"
-            >
-              Description
-            </label>
-            <textarea
-              id="description"
-              value={state.context.description}
-              onChange={(e) =>
-                send({ type: "SET_DESCRIPTION", value: e.target.value })
-              }
-              placeholder="Issue description (optional)"
-              rows={3}
-              className="w-full border-4 border-black px-4 py-3 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-[#ff6600] resize-none"
-            />
-          </div>
+          <Textarea
+            label="Description"
+            labelPlacement="outside"
+            placeholder="Add context, repro steps, links (optional)"
+            value={state.context.description}
+            onValueChange={(value) => send({ type: "SET_DESCRIPTION", value })}
+            minRows={3}
+            variant="bordered"
+            radius="md"
+          />
 
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-bold uppercase tracking-wide">
-              Priority
-            </span>
-            <Select
-              value={state.context.priority}
-              onValueChange={(value) =>
-                send({
-                  type: "SET_PRIORITY",
-                  value: value as "p0" | "p1" | "p2",
-                })
+          <Select
+            label="Priority"
+            labelPlacement="outside"
+            selectedKeys={new Set([state.context.priority])}
+            onSelectionChange={(keys) => {
+              const value = Array.from(keys)[0];
+              if (typeof value === "string") {
+                send({ type: "SET_PRIORITY", value: value as Priority });
               }
-            >
-              <SelectTrigger aria-label="Priority">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="p0">P0 - CRITICAL</SelectItem>
-                <SelectItem value="p1">P1 - HIGH</SelectItem>
-                <SelectItem value="p2">P2 - NORMAL</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+            }}
+            variant="bordered"
+            radius="md"
+            disallowEmptySelection
+          >
+            <SelectItem key="p0">P0 — Critical</SelectItem>
+            <SelectItem key="p1">P1 — High</SelectItem>
+            <SelectItem key="p2">P2 — Normal</SelectItem>
+          </Select>
 
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-bold uppercase tracking-wide">
-              Assignee
-            </span>
-            <Select
-              value={state.context.assigneeId || "unassigned"}
-              onValueChange={(value) =>
-                send({
-                  type: "SET_ASSIGNEE",
-                  value: value === "unassigned" ? null : value,
-                })
-              }
-            >
-              <SelectTrigger aria-label="Assignee">
-                <SelectValue placeholder="Select assignee" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="unassigned">UNASSIGNED</SelectItem>
-                {users.map((user) => (
-                  <SelectItem key={user.id} value={user.id}>
-                    {user.name.toUpperCase()}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+          <Select
+            label="Assignee"
+            labelPlacement="outside"
+            placeholder="Unassigned"
+            selectedKeys={
+              state.context.assigneeId
+                ? new Set([state.context.assigneeId])
+                : new Set<string>()
+            }
+            onSelectionChange={(keys) => {
+              const value = Array.from(keys)[0];
+              send({
+                type: "SET_ASSIGNEE",
+                value: typeof value === "string" ? value : null,
+              });
+            }}
+            variant="bordered"
+            radius="md"
+          >
+            {users.map((user) => (
+              <SelectItem key={user.id}>{user.name}</SelectItem>
+            ))}
+          </Select>
+        </ModalBody>
 
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button variant="secondary">CANCEL</Button>
-          </DialogClose>
-          <Button onClick={handleSubmit} disabled={createIssue.isPending}>
-            {createIssue.isPending ? "..." : "CREATE"}
+        <ModalFooter className="border-t border-zinc-200/70">
+          <Button
+            variant="light"
+            onPress={() => onOpenChange(false)}
+            radius="md"
+          >
+            Cancel
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          <Button
+            onPress={handleSubmit}
+            isDisabled={createIssue.isPending}
+            isLoading={createIssue.isPending}
+            className="bg-accent-vivid text-white shadow-vivid-button"
+            radius="md"
+          >
+            Create issue
+          </Button>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
   );
 }

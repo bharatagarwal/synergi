@@ -70,7 +70,7 @@ describe("CreateIssueDialog", () => {
 
   it("renders dialog title", () => {
     renderDialog();
-    expect(screen.getByText("New Issue")).toBeInTheDocument();
+    expect(screen.getByText(/new issue/i)).toBeInTheDocument();
   });
 
   it("renders title input", () => {
@@ -81,14 +81,14 @@ describe("CreateIssueDialog", () => {
   it("renders priority select", () => {
     renderDialog();
     expect(
-      screen.getByRole("combobox", { name: /priority/i }),
+      screen.getByRole("button", { name: /priority/i }),
     ).toBeInTheDocument();
   });
 
   it("renders assignee select", () => {
     renderDialog();
     expect(
-      screen.getByRole("combobox", { name: /assignee/i }),
+      screen.getByRole("button", { name: /assignee/i }),
     ).toBeInTheDocument();
   });
 
@@ -166,6 +166,8 @@ describe("CreateIssueDialog", () => {
     const createButton = screen.getByRole("button", { name: /create/i });
     await user.click(createButton);
 
-    expect(screen.getByRole("button", { name: "..." })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /create/i })).toBeDisabled();
+    });
   });
 });

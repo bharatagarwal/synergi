@@ -11,10 +11,15 @@ import { BoardProvider } from "./board-context";
 import { Card } from "./card";
 
 const mockBoardContext = {
-  dragState: { draggedKey: null, dropTargetStatus: null },
+  dragState: {
+    draggedKey: null,
+    dropTargetStatus: null,
+    dropTargetKey: null,
+  },
   onDragStart: () => {},
   onDragEnd: () => {},
   onDragOver: () => {},
+  onDragOverCard: () => {},
   onDragLeave: () => {},
   onDrop: () => {},
   onKeyboardMove: () => {},
@@ -24,7 +29,7 @@ function createStoryRouter(CardComponent: () => ReactNode) {
   const rootRoute = createRootRoute({
     component: () => (
       <BoardProvider value={mockBoardContext}>
-        <div className="w-72 p-4 bg-gray-100">
+        <div className="w-72">
           <CardComponent />
         </div>
       </BoardProvider>
@@ -60,6 +65,7 @@ const baseIssue = {
   description: "Users are getting logged out unexpectedly",
   status: "todo" as const,
   priority: "p1" as const,
+  position: 1000,
   created_by_id: "user-1",
   assignee_id: null,
   created_at: new Date().toISOString(),
@@ -112,12 +118,16 @@ export const Dragging: Story = {
   render: (args) => {
     const draggingContext = {
       ...mockBoardContext,
-      dragState: { draggedKey: args.issue.key, dropTargetStatus: null },
+      dragState: {
+        draggedKey: args.issue.key,
+        dropTargetStatus: null,
+        dropTargetKey: null,
+      },
     };
     const rootRoute = createRootRoute({
       component: () => (
         <BoardProvider value={draggingContext}>
-          <div className="w-72 p-4 bg-gray-100">
+          <div className="w-72">
             <Card {...args} />
           </div>
         </BoardProvider>

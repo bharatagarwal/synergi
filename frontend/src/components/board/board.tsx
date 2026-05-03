@@ -1,10 +1,10 @@
+import { Button } from "@heroui/react";
 import { useMachine } from "@xstate/react";
 import { useMemo } from "react";
 import { useIssues, useUpdateIssue } from "../../api";
 import { boardMachine, dialogMachine } from "../../machines";
 import type { Status } from "../../schemas";
 import { CreateIssueDialog } from "../issue";
-import { Button } from "../ui/button";
 import { BoardProvider } from "./board-context";
 import { Column } from "./column";
 
@@ -73,21 +73,31 @@ export function Board() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <p className="text-2xl font-bold uppercase">LOADING...</p>
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <p className="text-sm text-zinc-500 animate-pulse">Loading...</p>
       </div>
     );
   }
 
   return (
     <BoardProvider value={boardContextValue}>
-      <div className="p-8 min-h-[calc(100vh-88px)]">
-        <div className="flex justify-end mb-8">
+      <div className="mx-auto max-w-7xl px-8 py-10">
+        <div className="flex items-end justify-between mb-8">
+          <div>
+            <p className="key-mono uppercase text-zinc-500 mb-1.5 tracking-[0.08em]">
+              Board
+            </p>
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
+              Active issues
+            </h1>
+          </div>
           <Button
-            onClick={() => sendDialog({ type: "OPEN" })}
-            className="shadow-brutal text-lg px-8 py-3 h-auto"
+            onPress={() => sendDialog({ type: "OPEN" })}
+            className="bg-accent-vivid text-white shadow-vivid-button rounded-xl px-5 h-11 font-semibold"
+            radius="lg"
           >
-            + NEW ISSUE
+            <span className="text-base leading-none -mt-0.5">+</span>
+            New issue
           </Button>
         </div>
 
@@ -95,7 +105,7 @@ export function Board() {
           Use arrow keys to move issues between columns. Press left or right
           arrow on a focused card to change its status.
         </p>
-        <section className="grid grid-cols-3 gap-8" aria-label="Issue board">
+        <section className="grid grid-cols-3 gap-5" aria-label="Issue board">
           {STATUSES.map((status) => (
             <Column
               key={status}

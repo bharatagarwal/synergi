@@ -110,9 +110,9 @@ function renderBoard() {
 describe("Board", () => {
   it("renders all three columns", async () => {
     renderBoard();
-    expect(await screen.findByText("TODO")).toBeInTheDocument();
-    expect(await screen.findByText("IN PROGRESS")).toBeInTheDocument();
-    expect(await screen.findByText("DONE")).toBeInTheDocument();
+    expect(await screen.findByText(/^todo$/i)).toBeInTheDocument();
+    expect(await screen.findByText(/^in progress$/i)).toBeInTheDocument();
+    expect(await screen.findByText(/^done$/i)).toBeInTheDocument();
   });
 
   it("renders issues in correct columns", async () => {
@@ -152,7 +152,7 @@ describe("Board", () => {
 
   it("includes screen reader instructions for keyboard navigation", async () => {
     renderBoard();
-    await screen.findByText("TODO");
+    await screen.findByText(/^todo$/i);
     expect(
       screen.getByText(/use arrow keys to move issues between columns/i),
     ).toBeInTheDocument();
@@ -264,7 +264,7 @@ describe("drag and drop", () => {
     );
 
     await waitFor(() => {
-      expect(inProgressColumn).toHaveClass("bg-[#ff6600]");
+      expect(inProgressColumn).toHaveClass("ring-zinc-900/30");
     });
   });
 
@@ -283,11 +283,13 @@ describe("drag and drop", () => {
     inProgressColumn.dispatchEvent(
       new Event("dragover", { bubbles: true, cancelable: true }),
     );
-    await waitFor(() => expect(inProgressColumn).toHaveClass("bg-[#ff6600]"));
+    await waitFor(() =>
+      expect(inProgressColumn).toHaveClass("ring-zinc-900/30"),
+    );
 
     inProgressColumn.dispatchEvent(new Event("dragleave", { bubbles: true }));
     await waitFor(() =>
-      expect(inProgressColumn).not.toHaveClass("bg-[#ff6600]"),
+      expect(inProgressColumn).not.toHaveClass("ring-zinc-900/30"),
     );
   });
 

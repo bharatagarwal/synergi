@@ -42,6 +42,7 @@ Thumbs.db
 
 # Build
 build/
+storybook-static/
 *.db
 *.sqlite3
 

@@ -86,19 +86,19 @@ describe("Card", () => {
   it("renders priority indicator for P0", async () => {
     renderCard({ ...mockIssue, priority: "p0" });
     const indicator = await screen.findByTitle("P0");
-    expect(indicator).toHaveClass("bg-[#ff0000]");
+    expect(indicator).toHaveClass("bg-[#ef4444]");
   });
 
   it("renders priority indicator for P1", async () => {
     renderCard({ ...mockIssue, priority: "p1" });
     const indicator = await screen.findByTitle("P1");
-    expect(indicator).toHaveClass("bg-[#ffcc00]");
+    expect(indicator).toHaveClass("bg-[#f59e0b]");
   });
 
   it("renders priority indicator for P2", async () => {
     renderCard({ ...mockIssue, priority: "p2" });
     const indicator = await screen.findByTitle("P2");
-    expect(indicator).toHaveClass("bg-[#00ccff]");
+    expect(indicator).toHaveClass("bg-[#71717a]");
   });
 
   it("has accessible label", async () => {

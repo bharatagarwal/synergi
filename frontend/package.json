@@ -18,11 +18,11 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@radix-ui/react-dialog": "^1.1.0",
-    "@radix-ui/react-select": "^2.1.0",
+    "@heroui/react": "^2.6.0",
     "@tanstack/react-query": "^5.62.0",
     "@tanstack/react-router": "^1.93.0",
     "@xstate/react": "^4.1.0",
+    "framer-motion": "^11.15.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "xstate": "^5.19.0",
