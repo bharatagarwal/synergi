@@ -249,3 +249,63 @@ class TestIssueService:
         activity = service.get_activity(issue.key)
         assert len(activity) >= 1
         assert any(log.action.value == "created" for log in activity)
+
+    def test_create_issue_assigns_position_above_existing(self, db: Session) -> None:
+        user = self._create_user(db)
+        service = IssueService(db)
+        first = service.create_issue(IssueCreate(title="A"), created_by_id=user.id)
+        second = service.create_issue(IssueCreate(title="B"), created_by_id=user.id)
+        # Newer issue lands above the older one (greater position).
+        assert second.position > first.position
+
+    def test_list_issues_orders_by_position_desc(self, db: Session) -> None:
+        user = self._create_user(db)
+        service = IssueService(db)
+        a = service.create_issue(IssueCreate(title="A"), created_by_id=user.id)
+        b = service.create_issue(IssueCreate(title="B"), created_by_id=user.id)
+        c = service.create_issue(IssueCreate(title="C"), created_by_id=user.id)
+        listed = service.list_issues()
+        # Newest first (highest position).
+        assert [i.key for i in listed] == [c.key, b.key, a.key]
+
+    def test_reorder_within_column_inserts_before(self, db: Session) -> None:
+        user = self._create_user(db)
+        service = IssueService(db)
+        a = service.create_issue(IssueCreate(title="A"), created_by_id=user.id)
+        service.create_issue(IssueCreate(title="B"), created_by_id=user.id)
+        c = service.create_issue(IssueCreate(title="C"), created_by_id=user.id)
+        # Initial top-down: C, B, A. Move A above C.
+        moved = service.reorder_issue(a.key, before_key=c.key, actor_id=user.id)
+        assert moved.position > c.position
+        listed = service.list_issues(status=Status.TODO)
+        assert [i.key for i in listed][0] == a.key
+
+    def test_reorder_to_bottom_when_before_key_none(self, db: Session) -> None:
+        user = self._create_user(db)
+        service = IssueService(db)
+        a = service.create_issue(IssueCreate(title="A"), created_by_id=user.id)
+        service.create_issue(IssueCreate(title="B"), created_by_id=user.id)
+        c = service.create_issue(IssueCreate(title="C"), created_by_id=user.id)
+        # Move C to the bottom.
+        moved = service.reorder_issue(c.key, before_key=None, actor_id=user.id)
+        assert moved.position < a.position
+
+    def test_reorder_across_columns_changes_status_and_logs(self, db: Session) -> None:
+        user = self._create_user(db)
+        service = IssueService(db)
+        issue = service.create_issue(IssueCreate(title="Task"), created_by_id=user.id)
+        moved = service.reorder_issue(
+            issue.key,
+            before_key=None,
+            actor_id=user.id,
+            target_status=Status.IN_PROGRESS,
+        )
+        assert moved.status == Status.IN_PROGRESS
+        activity = service.get_activity(moved.key)
+        assert any(log.action.value == "status_changed" for log in activity)
+
+    def test_reorder_nonexistent_issue_raises(self, db: Session) -> None:
+        user = self._create_user(db)
+        service = IssueService(db)
+        with pytest.raises(IssueNotFoundError):
+            service.reorder_issue("SYN-999", before_key=None, actor_id=user.id)

@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 from uuid import UUID
 
-from sqlalchemy import Enum, ForeignKey, Integer, String, Text
+from sqlalchemy import Enum, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from synergi.models.base import Base, TimestampMixin, UUIDMixin
@@ -33,6 +33,12 @@ class Issue(Base, UUIDMixin, TimestampMixin):
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[Status] = mapped_column(Enum(Status), default=Status.TODO)
     priority: Mapped[Priority] = mapped_column(Enum(Priority), default=Priority.P1)
+    # Position within the issue's column. Sorted DESC: higher value =
+    # visually higher in the column (more recent / dragged-up). Floats
+    # so reorders compute a midpoint between neighbors without renumbering.
+    position: Mapped[float] = mapped_column(
+        Float, nullable=False, default=0.0, index=True
+    )
 
     assignee_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.id"), nullable=True

@@ -14,6 +14,7 @@ from synergi.schemas import (
     IssueCreate,
     IssueDetail,
     IssueRead,
+    IssueReorder,
     IssueUpdate,
     LinkCreate,
     LinkRead,
@@ -65,6 +66,19 @@ def update_issue(
 ) -> Issue:
     try:
         return IssueService(db).update_issue(issue_key, issue_in, actor_id)
+    except (IssueNotFoundError, UserNotFoundError) as e:
+        _handle_domain_errors(e)
+        raise
+
+
+@router.post("/{issue_key}/reorder", response_model=IssueRead)
+def reorder_issue(
+    issue_key: str, body: IssueReorder, actor_id: UUID, db: DbSession
+) -> Issue:
+    try:
+        return IssueService(db).reorder_issue(
+            issue_key, body.before_key, actor_id, body.target_status
+        )
     except (IssueNotFoundError, UserNotFoundError) as e:
         _handle_domain_errors(e)
         raise

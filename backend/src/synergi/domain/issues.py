@@ -69,6 +69,47 @@ def compute_issue_update_logs(
     return logs
 
 
+POSITION_GAP = 1000.0
+
+
+def compute_new_position(
+    above_position: float | None,
+    below_position: float | None,
+) -> float:
+    """Compute a new position when inserting between two items.
+
+    Convention: positions sort DESC, so a HIGHER value is visually HIGHER
+    in the column. ``above_position`` is the neighbor immediately above
+    the insertion slot (greater value); ``below_position`` is the
+    neighbor immediately below (smaller value). ``None`` means the
+    insertion is at the top or bottom of the column respectively.
+
+    pre: above_position is None or above_position > 0
+    pre: below_position is None or below_position > 0
+    pre: (
+        above_position is None
+        or below_position is None
+        or above_position > below_position
+    )
+    post: above_position is None or __return__ < above_position
+    post: below_position is None or __return__ > below_position
+    post: __return__ != 0
+    """
+    if above_position is None:
+        if below_position is None:
+            return POSITION_GAP
+        # Inserting at the top: new value greater than everyone.
+        return below_position + POSITION_GAP
+    if below_position is None:
+        # Inserting at the bottom: new value smaller than everyone.
+        # Halve when we'd otherwise go non-positive — keeps values > 0
+        # so the contract holds even after many bottom-inserts.
+        if above_position > POSITION_GAP:
+            return above_position - POSITION_GAP
+        return above_position / 2
+    return (above_position + below_position) / 2
+
+
 def compute_assignment_logs(
     actor_id: UUID,
     old_assignee_id: UUID | None,

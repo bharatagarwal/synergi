@@ -29,12 +29,22 @@ class IssueRead(IssueBase):
     id: UUID
     key: str
     status: Status
+    position: float
     assignee_id: UUID | None
     created_by_id: UUID
     created_at: datetime
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class IssueReorder(BaseModel):
+    """Reorder request: insert moved issue immediately above ``before_key``.
+    ``None`` appends to the bottom of the column. ``target_status`` overrides
+    the column when crossing lanes; defaults to the moved issue's column."""
+
+    before_key: str | None = None
+    target_status: Status | None = None
 
 
 class IssueDetail(IssueRead):

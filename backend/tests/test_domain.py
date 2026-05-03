@@ -6,9 +6,11 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from synergi.domain.issues import (
+    POSITION_GAP,
     ActivityLogData,
     compute_assignment_logs,
     compute_issue_update_logs,
+    compute_new_position,
     generate_issue_key,
 )
 from synergi.models import ActionType, Priority, Status
@@ -178,6 +180,68 @@ class TestComputeAssignmentLogs:
         assert logs[0].action == ActionType.ASSIGNED
         assert logs[0].old_value == str(old_assignee)
         assert logs[0].new_value == str(new_assignee)
+
+
+class TestComputeNewPosition:
+    def test_empty_column_returns_default(self) -> None:
+        assert compute_new_position(None, None) == POSITION_GAP
+
+    def test_top_insert_above_existing(self) -> None:
+        # No item above, one item below at 1000 → new is above (greater).
+        result = compute_new_position(None, 1000.0)
+        assert result > 1000.0
+        assert result == 1000.0 + POSITION_GAP
+
+    def test_bottom_insert_below_existing(self) -> None:
+        # Item above at 5000, no item below → new is below (smaller).
+        result = compute_new_position(5000.0, None)
+        assert result < 5000.0
+
+    def test_bottom_insert_when_above_is_small(self) -> None:
+        # Halving keeps the value positive even when above is tiny.
+        result = compute_new_position(1.0, None)
+        assert result > 0
+        assert result < 1.0
+
+    def test_midpoint_between_neighbors(self) -> None:
+        # Two neighbors → exact midpoint.
+        result = compute_new_position(2000.0, 1000.0)
+        assert result == 1500.0
+
+    @given(
+        below=st.floats(
+            min_value=1.0, max_value=1e9, allow_nan=False, allow_infinity=False
+        )
+    )
+    def test_top_insert_yields_greater(self, below: float) -> None:
+        assert compute_new_position(None, below) > below
+
+    @given(
+        above=st.floats(
+            min_value=POSITION_GAP + 1.0,
+            max_value=1e9,
+            allow_nan=False,
+            allow_infinity=False,
+        )
+    )
+    def test_bottom_insert_yields_smaller_when_safe(self, above: float) -> None:
+        result = compute_new_position(above, None)
+        assert result < above
+        assert result > 0
+
+    @given(
+        gap=st.floats(
+            min_value=2.0, max_value=1e9, allow_nan=False, allow_infinity=False
+        ),
+        below_offset=st.floats(
+            min_value=1.0, max_value=1e8, allow_nan=False, allow_infinity=False
+        ),
+    )
+    def test_midpoint_strictly_between(self, gap: float, below_offset: float) -> None:
+        below = below_offset
+        above = below + gap
+        result = compute_new_position(above, below)
+        assert below < result < above
 
 
 class TestActivityLogData:

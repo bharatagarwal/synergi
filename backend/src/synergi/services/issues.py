@@ -7,9 +7,11 @@ from sqlalchemy.orm import Session, joinedload
 from synergi.core.config import settings
 from synergi.domain.errors import IssueNotFoundError, UserNotFoundError
 from synergi.domain.issues import (
+    POSITION_GAP,
     ActivityLogData,
     compute_assignment_logs,
     compute_issue_update_logs,
+    compute_new_position,
     generate_issue_key,
 )
 from synergi.models import (
@@ -76,7 +78,7 @@ class IssueService:
             query = query.filter(Issue.status == status)
         if assignee_id:
             query = query.filter(Issue.assignee_id == assignee_id)
-        query = query.order_by(Issue.created_at.desc()).offset(offset).limit(limit)
+        query = query.order_by(Issue.position.desc()).offset(offset).limit(limit)
         return list(query.all())
 
     def get_issue(self, key: str) -> Issue:
@@ -104,10 +106,22 @@ class IssueService:
         seq = self._get_next_sequence()
         key = generate_issue_key(settings.issue_prefix, seq)
 
+        # New issues land at the top of the TODO column (highest position).
+        top_position = (
+            self.db.query(Issue.position)
+            .filter(Issue.status == Status.TODO)
+            .order_by(Issue.position.desc())
+            .first()
+        )
+        initial_position = (
+            top_position[0] + POSITION_GAP if top_position else POSITION_GAP
+        )
+
         issue = Issue(
             key=key,
             sequence=seq,
             created_by_id=created_by_id,
+            position=initial_position,
             **data.model_dump(),
         )
         self.db.add(issue)
@@ -155,6 +169,86 @@ class IssueService:
         self.db.commit()
         self.db.refresh(issue)
         return issue
+
+    def reorder_issue(
+        self,
+        key: str,
+        before_key: str | None,
+        actor_id: UUID,
+        target_status: Status | None = None,
+    ) -> Issue:
+        """Insert ``key`` immediately above ``before_key`` in its column.
+
+        ``before_key=None`` appends to the bottom. ``target_status`` overrides
+        the destination column when crossing lanes; defaults to the moved
+        issue's current column. Persists a STATUS_CHANGED activity log on
+        cross-column drops.
+        """
+        issue = self._require_issue(key)
+        self._require_user(actor_id)
+
+        destination = target_status or issue.status
+        if before_key is not None:
+            before_issue = self._require_issue(before_key)
+            destination = before_issue.status
+
+        column_issues = (
+            self.db.query(Issue)
+            .filter(Issue.status == destination, Issue.id != issue.id)
+            .order_by(Issue.position.desc())
+            .all()
+        )
+
+        above_position, below_position = self._find_neighbors(column_issues, before_key)
+        new_position = compute_new_position(above_position, below_position)
+
+        logs: list[ActivityLogData] = []
+        if issue.status != destination:
+            logs.extend(
+                compute_issue_update_logs(
+                    actor_id=actor_id,
+                    old_status=issue.status,
+                    new_status=destination,
+                    old_priority=issue.priority,
+                    new_priority=None,
+                )
+            )
+
+        issue.status = destination
+        issue.position = new_position
+
+        self._persist_activity_logs(issue.id, logs)
+        self.db.commit()
+        self.db.refresh(issue)
+        return issue
+
+    @staticmethod
+    def _find_neighbors(
+        column_issues: list[Issue], before_key: str | None
+    ) -> tuple[float | None, float | None]:
+        """Return (above_position, below_position) for the insertion slot.
+
+        ``column_issues`` must already exclude the issue being moved and be
+        sorted by position DESC (top of column first).
+        """
+        if before_key is None:
+            # Append: above is the last (lowest-positioned) card; nothing below.
+            above = column_issues[-1].position if column_issues else None
+            return above, None
+
+        idx = next(
+            (i for i, it in enumerate(column_issues) if it.key == before_key),
+            None,
+        )
+        if idx is None:
+            # before_key not in column (e.g., it was the moved issue, now removed).
+            # Treat as append.
+            above = column_issues[-1].position if column_issues else None
+            return above, None
+
+        above = column_issues[idx - 1].position if idx > 0 else None
+        below = column_issues[idx].position
+        return above, below
 
     def delete_issue(self, key: str) -> None:
         issue = self._require_issue(key)
