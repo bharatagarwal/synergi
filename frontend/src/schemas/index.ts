@@ -47,6 +47,7 @@ export const Issue = z.object({
   description: z.string().nullable(),
   status: Status,
   priority: Priority,
+  position: z.number(),
   assignee_id: z.string().uuid().nullable(),
   created_by_id: z.string().uuid(),
   created_at: z.string().datetime(),

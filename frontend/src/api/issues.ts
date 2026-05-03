@@ -79,3 +79,26 @@ export function useUpdateIssue() {
     },
   });
 }
+
+interface ReorderArgs {
+  key: string;
+  beforeKey: string | null;
+  targetStatus?: Status;
+  actorId: string;
+}
+
+export function useReorderIssue() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ key, beforeKey, targetStatus, actorId }: ReorderArgs) =>
+      api.post<Issue>(`/issues/${key}/reorder?actor_id=${actorId}`, {
+        before_key: beforeKey,
+        target_status: targetStatus,
+      }),
+    onSuccess: (_, { key }) => {
+      queryClient.invalidateQueries({ queryKey: ISSUES_KEY });
+      queryClient.invalidateQueries({ queryKey: issueKey(key) });
+    },
+  });
+}

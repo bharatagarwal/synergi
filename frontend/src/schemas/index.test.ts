@@ -65,6 +65,7 @@ describe("Issue schema", () => {
     description: null,
     status: "todo",
     priority: "p1",
+    position: 1000,
     assignee_id: null,
     created_by_id: "550e8400-e29b-41d4-a716-446655440001",
     created_at: "2024-01-01T00:00:00Z",

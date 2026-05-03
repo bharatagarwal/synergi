@@ -14,10 +14,15 @@ import { BoardProvider } from "./board-context";
 import { Card } from "./card";
 
 const mockBoardContext = {
-  dragState: { draggedKey: null, dropTargetStatus: null },
+  dragState: {
+    draggedKey: null,
+    dropTargetStatus: null,
+    dropTargetKey: null,
+  },
   onDragStart: vi.fn(),
   onDragEnd: vi.fn(),
   onDragOver: vi.fn(),
+  onDragOverCard: vi.fn(),
   onDragLeave: vi.fn(),
   onDrop: vi.fn(),
   onKeyboardMove: vi.fn(),
@@ -30,6 +35,7 @@ const mockIssue: Issue = {
   description: "Test description",
   status: "todo",
   priority: "p1",
+  position: 1000,
   created_by_id: "user-1",
   assignee_id: null,
   created_at: new Date().toISOString(),
@@ -46,7 +52,7 @@ function renderCard(
 
   const context = {
     ...mockBoardContext,
-    dragState: { draggedKey, dropTargetStatus: null },
+    dragState: { draggedKey, dropTargetStatus: null, dropTargetKey: null },
   };
 
   const rootRoute = createRootRoute({

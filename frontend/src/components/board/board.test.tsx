@@ -21,6 +21,7 @@ const mockIssues = [
     description: "",
     status: "todo",
     priority: "p1",
+    position: 1000,
     created_by_id: "user-1",
     assignee_id: null,
     created_at: new Date().toISOString(),
@@ -33,6 +34,7 @@ const mockIssues = [
     description: "",
     status: "in_progress",
     priority: "p0",
+    position: 2000,
     created_by_id: "user-1",
     assignee_id: null,
     created_at: new Date().toISOString(),
@@ -45,6 +47,7 @@ const mockIssues = [
     description: "",
     status: "done",
     priority: "p2",
+    position: 3000,
     created_by_id: "user-1",
     assignee_id: null,
     created_at: new Date().toISOString(),
@@ -71,6 +74,14 @@ const server = setupServer(
   http.patch("http://localhost:8000/issues/:key", ({ params }) => {
     const issue = mockIssues.find((i) => i.key === params.key);
     return HttpResponse.json({ ...issue, status: "in_progress" });
+  }),
+  http.post("http://localhost:8000/issues/:key/reorder", ({ params }) => {
+    const issue = mockIssues.find((i) => i.key === params.key);
+    return HttpResponse.json({
+      ...issue,
+      status: "in_progress",
+      position: 500,
+    });
   }),
 );
 

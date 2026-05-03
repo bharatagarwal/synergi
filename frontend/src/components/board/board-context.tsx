@@ -4,6 +4,7 @@ import type { Status } from "../../schemas";
 interface DragState {
   draggedKey: string | null;
   dropTargetStatus: Status | null;
+  dropTargetKey: string | null;
 }
 
 interface BoardContextValue {
@@ -11,6 +12,7 @@ interface BoardContextValue {
   onDragStart: (key: string) => void;
   onDragEnd: () => void;
   onDragOver: (status: Status) => void;
+  onDragOverCard: (status: Status, beforeKey: string) => void;
   onDragLeave: () => void;
   onDrop: (targetStatus: Status) => void;
   onKeyboardMove: (key: string, targetStatus: Status) => void;

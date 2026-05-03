@@ -13,10 +13,15 @@ import { BoardProvider } from "./board-context";
 import { Column } from "./column";
 
 const mockBoardContext = {
-  dragState: { draggedKey: null, dropTargetStatus: null },
+  dragState: {
+    draggedKey: null,
+    dropTargetStatus: null,
+    dropTargetKey: null,
+  },
   onDragStart: vi.fn(),
   onDragEnd: vi.fn(),
   onDragOver: vi.fn(),
+  onDragOverCard: vi.fn(),
   onDragLeave: vi.fn(),
   onDrop: vi.fn(),
   onKeyboardMove: vi.fn(),
@@ -30,6 +35,7 @@ const mockIssues: Issue[] = [
     description: "",
     status: "todo",
     priority: "p1",
+    position: 1000,
     created_by_id: "user-1",
     assignee_id: null,
     created_at: new Date().toISOString(),
@@ -42,6 +48,7 @@ const mockIssues: Issue[] = [
     description: "",
     status: "todo",
     priority: "p0",
+    position: 2000,
     created_by_id: "user-1",
     assignee_id: null,
     created_at: new Date().toISOString(),
@@ -60,7 +67,7 @@ function renderColumn(
 
   const context = {
     ...mockBoardContext,
-    dragState: { draggedKey: null, dropTargetStatus },
+    dragState: { draggedKey: null, dropTargetStatus, dropTargetKey: null },
   };
 
   const rootRoute = createRootRoute({

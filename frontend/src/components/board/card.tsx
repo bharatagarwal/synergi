@@ -31,9 +31,20 @@ const priorityConfig: Record<
 const STATUSES: Status[] = ["todo", "in_progress", "done"];
 
 export function Card({ issue }: CardProps) {
-  const { dragState, onDragStart, onDragEnd, onKeyboardMove } =
-    useBoardContext();
+  const {
+    dragState,
+    onDragStart,
+    onDragEnd,
+    onDragOverCard,
+    onDrop,
+    onKeyboardMove,
+  } = useBoardContext();
   const isDragging = dragState.draggedKey === issue.key;
+  const isDropBefore =
+    dragState.draggedKey !== null &&
+    dragState.draggedKey !== issue.key &&
+    dragState.dropTargetStatus === issue.status &&
+    dragState.dropTargetKey === issue.key;
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     const currentIndex = STATUSES.indexOf(issue.status);
@@ -55,6 +66,24 @@ export function Card({ issue }: CardProps) {
       draggable
       onDragStart={() => onDragStart(issue.key)}
       onDragEnd={onDragEnd}
+      onDragOver={
+        isDragging
+          ? undefined
+          : (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onDragOverCard(issue.status, issue.key);
+            }
+      }
+      onDrop={
+        isDragging
+          ? undefined
+          : (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onDrop(issue.status);
+            }
+      }
       onKeyDown={handleKeyDown}
       aria-label={`${issue.title}, ${issue.key}, priority ${priority.label}. Use arrow keys to move.`}
       aria-describedby={`card-${issue.key}-status`}
@@ -65,6 +94,8 @@ export function Card({ issue }: CardProps) {
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900/40 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-50",
         "cursor-grab active:cursor-grabbing",
         isDragging && "opacity-50 rotate-2",
+        isDropBefore &&
+          "before:absolute before:inset-x-0 before:-top-1.5 before:h-0.5 before:bg-zinc-900 before:rounded-full",
       )}
     >
       <span id={`card-${issue.key}-status`} className="sr-only">

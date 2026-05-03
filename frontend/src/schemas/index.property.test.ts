@@ -121,6 +121,11 @@ describe("Schema property tests", () => {
           description: fc.option(fc.string({ maxLength: 1000 }), { nil: null }),
           status: fc.constantFrom("todo", "in_progress", "done"),
           priority: fc.constantFrom("p0", "p1", "p2"),
+          position: fc.double({
+            min: 0.001,
+            max: 1e9,
+            noNaN: true,
+          }),
           assignee_id: fc.option(fc.uuid(), { nil: null }),
           created_by_id: fc.uuid(),
           created_at: isoDateArb,

@@ -1,9 +1,9 @@
 import { Button } from "@heroui/react";
 import { useMachine } from "@xstate/react";
 import { useMemo } from "react";
-import { useIssues, useUpdateIssue } from "../../api";
+import { useIssues, useReorderIssue } from "../../api";
 import { boardMachine, dialogMachine } from "../../machines";
-import type { Status } from "../../schemas";
+import type { Issue, Status } from "../../schemas";
 import { CreateIssueDialog } from "../issue";
 import { BoardProvider } from "./board-context";
 import { Column } from "./column";
@@ -11,37 +11,46 @@ import { Column } from "./column";
 const STATUSES: Status[] = ["todo", "in_progress", "done"];
 
 function isValidTransition(from: Status, to: Status): boolean {
-  if (from === to) return false;
+  if (from === to) return true; // same-column reorder allowed
   if (from === "todo" && to === "done") return false;
   return true;
 }
 
+function bucketByStatus(issues: Issue[]): Record<Status, Issue[]> {
+  const acc: Record<Status, Issue[]> = { todo: [], in_progress: [], done: [] };
+  for (const issue of issues) {
+    acc[issue.status].push(issue);
+  }
+  // Sort each column by position DESC (highest = top of column).
+  for (const status of STATUSES) {
+    acc[status].sort((a, b) => b.position - a.position);
+  }
+  return acc;
+}
+
 export function Board() {
   const { data: issues = [], isLoading } = useIssues();
-  const updateIssue = useUpdateIssue();
+  const reorderIssue = useReorderIssue();
   const [boardState, sendBoard] = useMachine(boardMachine);
   const [dialogState, sendDialog] = useMachine(dialogMachine);
 
-  const issuesByStatus = STATUSES.reduce(
-    (acc, status) => {
-      acc[status] = issues.filter((issue) => issue.status === status);
-      return acc;
-    },
-    {} as Record<Status, typeof issues>,
-  );
+  const issuesByStatus = useMemo(() => bucketByStatus(issues), [issues]);
 
   const boardContextValue = useMemo(
     () => ({
       dragState: {
         draggedKey: boardState.context.draggedIssueKey,
         dropTargetStatus: boardState.context.dropTargetStatus,
+        dropTargetKey: boardState.context.dropTargetKey,
       },
       onDragStart: (key: string) => sendBoard({ type: "DRAG_START", key }),
       onDragEnd: () => sendBoard({ type: "CANCEL" }),
       onDragOver: (status: Status) => sendBoard({ type: "DRAG_OVER", status }),
+      onDragOverCard: (status: Status, beforeKey: string) =>
+        sendBoard({ type: "DRAG_OVER_CARD", status, beforeKey }),
       onDragLeave: () => sendBoard({ type: "DRAG_LEAVE" }),
       onDrop: (targetStatus: Status) => {
-        const { draggedIssueKey } = boardState.context;
+        const { draggedIssueKey, dropTargetKey } = boardState.context;
         if (!draggedIssueKey) return;
 
         const issue = issues.find((i) => i.key === draggedIssueKey);
@@ -50,25 +59,38 @@ export function Board() {
           return;
         }
 
-        updateIssue.mutate({
+        // Skip the API call when dropping onto self in the same column.
+        if (
+          issue.status === targetStatus &&
+          dropTargetKey === draggedIssueKey
+        ) {
+          sendBoard({ type: "DROP" });
+          return;
+        }
+
+        reorderIssue.mutate({
           key: draggedIssueKey,
-          data: { status: targetStatus },
+          beforeKey: dropTargetKey,
+          targetStatus:
+            issue.status === targetStatus ? undefined : targetStatus,
           actorId: issue.created_by_id,
         });
         sendBoard({ type: "DROP" });
       },
       onKeyboardMove: (key: string, targetStatus: Status) => {
         const issue = issues.find((i) => i.key === key);
-        if (!issue || !isValidTransition(issue.status, targetStatus)) return;
+        if (!issue || issue.status === targetStatus) return;
+        if (!isValidTransition(issue.status, targetStatus)) return;
 
-        updateIssue.mutate({
+        reorderIssue.mutate({
           key,
-          data: { status: targetStatus },
+          beforeKey: null,
+          targetStatus,
           actorId: issue.created_by_id,
         });
       },
     }),
-    [boardState.context, issues, sendBoard, updateIssue],
+    [boardState.context, issues, sendBoard, reorderIssue],
   );
 
   if (isLoading) {
