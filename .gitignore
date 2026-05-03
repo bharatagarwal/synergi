@@ -1,12 +1,22 @@
 # Python
 __pycache__/
 *.py[cod]
+*$py.class
 .venv/
+venv/
 *.egg-info/
 dist/
+.eggs/
+*.egg
 .ruff_cache/
 .pytest_cache/
 .hypothesis/
+.coverage
+htmlcov/
+.mypy_cache/
+.pyright/
+.basedpyright/
+.crosshair_cache/
 
 # Node
 node_modules/
@@ -15,9 +25,12 @@ node_modules/
 # IDE
 .idea/
 .vscode/
+*.swp
+*.swo
 
 # OS
 .DS_Store
+Thumbs.db
 
 # Superpowers brainstorm sessions
 .superpowers/
@@ -25,7 +38,16 @@ node_modules/
 # Environment
 .env
 .env.local
+.env.*.local
 
 # Build
 build/
 *.db
+*.sqlite3
+
+# Coverage
+coverage/
+
+# Logs
+*.log
+logs/
