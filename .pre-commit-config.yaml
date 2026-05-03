@@ -1,0 +1,66 @@
+repos:
+  - repo: local
+    hooks:
+      # Backend - Ruff lint
+      - id: ruff
+        name: ruff lint
+        entry: bash -c 'cd backend && uv run ruff check --fix src/ tests/'
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      # Backend - Ruff format
+      - id: ruff-format
+        name: ruff format
+        entry: bash -c 'cd backend && uv run ruff format src/ tests/'
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      # Backend - basedpyright
+      - id: basedpyright
+        name: basedpyright
+        entry: bash -c 'cd backend && uv run basedpyright src/'
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      # Backend - Radon complexity
+      - id: radon
+        name: radon complexity
+        entry: bash -c 'cd backend && uv run radon cc src/ -s -n C --total-average'
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      # Backend - Bandit security
+      - id: bandit
+        name: bandit security
+        entry: bash -c 'cd backend && uv run bandit -r src/ -q'
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      # Backend - Semgrep security
+      - id: semgrep
+        name: semgrep security
+        entry: bash -c 'cd backend && uv run semgrep scan --config auto src/ --quiet'
+        language: system
+        types: [python]
+        pass_filenames: false
+
+      # Frontend - Biome
+      - id: biome
+        name: biome
+        entry: bash -c 'cd frontend && bun run check:fix'
+        language: system
+        types: [ts, tsx]
+        pass_filenames: false
+
+      # Frontend - TypeScript
+      - id: tsc
+        name: typescript
+        entry: bash -c 'cd frontend && bunx tsc --noEmit'
+        language: system
+        types: [ts, tsx]
+        pass_filenames: false

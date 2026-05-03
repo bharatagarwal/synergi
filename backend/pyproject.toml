@@ -15,12 +15,21 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
+    # Testing
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
     "hypothesis>=6.120",
     "httpx>=0.28",
+    # Linting & Formatting
     "ruff>=0.8",
     "basedpyright>=1.29",
+    # Complexity Analysis
+    "radon>=6.0",
+    # Symbolic Execution
+    "crosshair-tool>=0.0.67",
+    # Security Scanning
+    "semgrep>=1.50",
+    "bandit>=1.7",
 ]
 
 [project.scripts]

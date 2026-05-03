@@ -8,7 +8,7 @@
     "preview": "vite preview",
     "check": "biome check src/",
     "check:fix": "biome check --write src/",
-    "test": "vitest run",
+        "test": "vitest run",
     "test:watch": "vitest",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
@@ -35,6 +35,8 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.0",
     "autoprefixer": "^10.4.0",
+    "codopsy-ts": "^1.4.0",
+    "fast-check": "^4.7.0",
     "jsdom": "^29.1.1",
     "postcss": "^8.4.0",
     "storybook": "^8.4.0",
