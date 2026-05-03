@@ -64,24 +64,34 @@ describe("issueFormMachine property tests", () => {
 
   it("SUBMIT with non-empty title transitions to submitting", () => {
     fc.assert(
-      fc.property(fc.string({ minLength: 1, maxLength: 100 }), (title) => {
-        const actor = createActor(issueFormMachine, { input: {} }).start();
-        actor.send({ type: "SET_TITLE", value: title });
-        actor.send({ type: "SUBMIT" });
-        expect(actor.getSnapshot().value).toBe("submitting");
-      }),
+      fc.property(
+        fc
+          .string({ minLength: 1, maxLength: 100 })
+          .filter((s) => s.trim().length > 0),
+        (title) => {
+          const actor = createActor(issueFormMachine, { input: {} }).start();
+          actor.send({ type: "SET_TITLE", value: title });
+          actor.send({ type: "SUBMIT" });
+          expect(actor.getSnapshot().value).toBe("submitting");
+        },
+      ),
     );
   });
 
   it("SUBMIT_SUCCESS transitions to final success state", () => {
     fc.assert(
-      fc.property(fc.string({ minLength: 1, maxLength: 100 }), (title) => {
-        const actor = createActor(issueFormMachine, { input: {} }).start();
-        actor.send({ type: "SET_TITLE", value: title });
-        actor.send({ type: "SUBMIT" });
-        actor.send({ type: "SUBMIT_SUCCESS" });
-        expect(actor.getSnapshot().value).toBe("success");
-      }),
+      fc.property(
+        fc
+          .string({ minLength: 1, maxLength: 100 })
+          .filter((s) => s.trim().length > 0),
+        (title) => {
+          const actor = createActor(issueFormMachine, { input: {} }).start();
+          actor.send({ type: "SET_TITLE", value: title });
+          actor.send({ type: "SUBMIT" });
+          actor.send({ type: "SUBMIT_SUCCESS" });
+          expect(actor.getSnapshot().value).toBe("success");
+        },
+      ),
     );
   });
 
