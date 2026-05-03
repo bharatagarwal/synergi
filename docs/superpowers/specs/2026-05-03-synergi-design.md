@@ -408,9 +408,9 @@ Layered feedback for code quality, matching the backpressure philosophy.
 
 | Layer | Tool | Trigger | Purpose |
 |-------|------|---------|---------|
-| Real-time | Pyright (LSP) | Editor | Type errors instant |
+| Real-time | basedbasedpyright (LSP) | Editor | Type errors instant |
 | Post-edit | Ruff | Hook | Lint + format |
-| Pre-commit | Ruff, Radon, Semgrep | git commit | Block bad code |
+| Pre-commit | Ruff, basedbasedpyright, Radon, Bandit, Semgrep | git commit | Block bad code |
 | On-demand | Hypothesis, CrossHair | CI | Deep verification |
 
 ### Frontend (TypeScript)
@@ -436,7 +436,7 @@ select = ["E", "W", "F", "I", "B", "C4", "UP", "S", "C901"]
 [tool.ruff.lint.mccabe]
 max-complexity = 10
 
-[tool.pyright]
+[tool.basedpyright]
 typeCheckingMode = "strict"
 ```
 
@@ -478,9 +478,9 @@ repos:
         language: system
         types: [python]
 
-      - id: pyright
-        name: pyright
-        entry: pyright
+      - id: basedpyright
+        name: basedpyright
+        entry: basedpyright
         language: system
         types: [python]
 
