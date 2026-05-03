@@ -10,6 +10,12 @@ import { Column } from "./column";
 
 const STATUSES: Status[] = ["todo", "in_progress", "done"];
 
+const STATUS_LABELS: Record<Status, string> = {
+  todo: "Todo",
+  in_progress: "In progress",
+  done: "Done",
+};
+
 function isValidTransition(from: Status, to: Status): boolean {
   if (from === to) return true; // same-column reorder allowed
   if (from === "todo" && to === "done") return false;
@@ -28,6 +34,25 @@ function bucketByStatus(issues: Issue[]): Record<Status, Issue[]> {
   return acc;
 }
 
+export function buildDragAnnouncement(
+  draggedKey: string | null,
+  dropTargetStatus: Status | null,
+  dropTargetKey: string | null,
+  issues: Issue[],
+): string {
+  if (!draggedKey || !dropTargetStatus) return "";
+  const dragged = issues.find((i) => i.key === draggedKey);
+  if (!dragged) return "";
+  const columnLabel = STATUS_LABELS[dropTargetStatus];
+  if (dropTargetKey && dropTargetKey !== draggedKey) {
+    const target = issues.find((i) => i.key === dropTargetKey);
+    if (target) {
+      return `Moving ${dragged.title} above ${target.title} in ${columnLabel}`;
+    }
+  }
+  return `Moving ${dragged.title} to bottom of ${columnLabel}`;
+}
+
 export function Board() {
   const { data: issues = [], isLoading } = useIssues();
   const reorderIssue = useReorderIssue();
@@ -35,6 +60,17 @@ export function Board() {
   const [dialogState, sendDialog] = useMachine(dialogMachine);
 
   const issuesByStatus = useMemo(() => bucketByStatus(issues), [issues]);
+
+  const dragAnnouncement = useMemo(
+    () =>
+      buildDragAnnouncement(
+        boardState.context.draggedIssueKey,
+        boardState.context.dropTargetStatus,
+        boardState.context.dropTargetKey,
+        issues,
+      ),
+    [boardState.context, issues],
+  );
 
   const boardContextValue = useMemo(
     () => ({
@@ -127,6 +163,14 @@ export function Board() {
           Use arrow keys to move issues between columns. Press left or right
           arrow on a focused card to change its status.
         </p>
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="sr-only"
+        >
+          {dragAnnouncement}
+        </div>
         <section className="grid grid-cols-3 gap-5" aria-label="Issue board">
           {STATUSES.map((status) => (
             <Column

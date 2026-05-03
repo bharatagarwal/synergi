@@ -11,7 +11,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { Board } from "./board";
+import { Board, buildDragAnnouncement } from "./board";
 
 const mockIssues = [
   {
@@ -229,6 +229,59 @@ describe("keyboard navigation", () => {
   });
 });
 
+describe("buildDragAnnouncement", () => {
+  const issues = [
+    {
+      id: "1",
+      key: "SYN-1",
+      title: "Alpha",
+      description: null,
+      status: "todo" as const,
+      priority: "p1" as const,
+      position: 1000,
+      created_by_id: "u",
+      assignee_id: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+    {
+      id: "2",
+      key: "SYN-2",
+      title: "Beta",
+      description: null,
+      status: "in_progress" as const,
+      priority: "p1" as const,
+      position: 2000,
+      created_by_id: "u",
+      assignee_id: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    },
+  ];
+
+  it("returns empty when not dragging", () => {
+    expect(buildDragAnnouncement(null, null, null, issues)).toBe("");
+  });
+
+  it("announces insertion above a target card", () => {
+    expect(
+      buildDragAnnouncement("SYN-1", "in_progress", "SYN-2", issues),
+    ).toBe("Moving Alpha above Beta in In progress");
+  });
+
+  it("announces append to bottom when no target card", () => {
+    expect(buildDragAnnouncement("SYN-1", "in_progress", null, issues)).toBe(
+      "Moving Alpha to bottom of In progress",
+    );
+  });
+
+  it("ignores self-target (drop on the dragged card)", () => {
+    expect(buildDragAnnouncement("SYN-1", "todo", "SYN-1", issues)).toBe(
+      "Moving Alpha to bottom of Todo",
+    );
+  });
+});
+
 describe("drag and drop", () => {
   it("triggers drag start when dragging card", async () => {
     renderBoard();
@@ -256,6 +309,30 @@ describe("drag and drop", () => {
 
     card.dispatchEvent(new Event("dragend", { bubbles: true }));
     await waitFor(() => expect(card).not.toHaveClass("opacity-50"));
+  });
+
+  it("announces drop target via aria-live region during drag", async () => {
+    renderBoard();
+
+    const todoIssue = await screen.findByText("Todo Issue");
+    const card = todoIssue.closest("a");
+    if (!card) throw new Error("Card not found");
+
+    card.dispatchEvent(new Event("dragstart", { bubbles: true }));
+
+    const inProgressColumn = await screen.findByRole("region", {
+      name: /IN PROGRESS column/i,
+    });
+    inProgressColumn.dispatchEvent(
+      new Event("dragover", { bubbles: true, cancelable: true }),
+    );
+
+    await waitFor(() => {
+      const status = screen.getByRole("status");
+      expect(status).toHaveTextContent(
+        /Moving Todo Issue to bottom of In progress/i,
+      );
+    });
   });
 
   it("shows drop target highlight on drag over", async () => {
