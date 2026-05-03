@@ -1,3 +1,49 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    @apply antialiased bg-white text-black;
+    font-family: "Space Mono", ui-monospace, monospace;
+    font-weight: 400;
+  }
+
+  ::selection {
+    background: #ff6600;
+    color: black;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  .shadow-brutal {
+    box-shadow: 8px 8px 0 0 black;
+  }
+  .shadow-brutal:hover {
+    box-shadow: 8px 8px 0 0 #ff6600;
+  }
+  .shadow-brutal-sm {
+    box-shadow: 4px 4px 0 0 black;
+  }
+  .shadow-brutal-sm:hover {
+    box-shadow: 4px 4px 0 0 #ff6600;
+  }
+  .shadow-brutal-lg {
+    box-shadow: 12px 12px 0 0 black;
+  }
+  .shadow-brutal-lg:hover {
+    box-shadow: 12px 12px 0 0 #ff6600;
+  }
+}
