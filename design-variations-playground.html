@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synergi · HeroUI Variations · Light</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #08080a;
+  --panel: #0e0e11;
+  --panel-2: #15151a;
+  --border: rgba(255,255,255,0.07);
+  --border-strong: rgba(255,255,255,0.12);
+  --text: #ededef;
+  --text-dim: #9a9aa0;
+  --text-faint: #5a5a62;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.layout { display: grid; grid-template-columns: 320px 1fr; height: 100vh; }
+
+/* Controls (chrome stays dark) */
+.controls {
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 22px 20px 32px;
+}
+.controls::-webkit-scrollbar { width: 6px; }
+.controls::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 3px; }
+
+.brand { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); margin-bottom: 4px; }
+.brand-sub { color: var(--text-faint); font-size: 11px; font-family: var(--mono); margin-bottom: 22px; }
+
+.section { margin-bottom: 24px; }
+.section-title { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); margin-bottom: 10px; }
+
+.presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.preset-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-family: var(--sans);
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s;
+}
+.preset-btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--panel-2); }
+
+.control { margin-bottom: 13px; }
+.control:last-child { margin-bottom: 0; }
+.control label { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+.control .value { font-family: var(--mono); font-size: 11px; color: var(--text); background: var(--panel-2); padding: 1px 6px; border-radius: 3px; }
+
+input[type="range"] { width: 100%; -webkit-appearance: none; appearance: none; background: transparent; height: 18px; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; }
+input[type="range"]::-moz-range-track { height: 3px; background: rgba(255,255,255,0.08); border-radius: 2px; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; background: #fafafa; border-radius: 50%; margin-top: -5.5px; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; background: #fafafa; border-radius: 50%; border: none; cursor: pointer; }
+
+select {
+  width: 100%;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-family: var(--sans);
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%239a9aa0' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+select:focus { border-color: var(--border-strong); }
+
+/* Preview area — light themed */
+.preview-area { display: grid; grid-template-rows: 1fr auto; overflow: hidden; min-width: 0; }
+.previews { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: rgba(0,0,0,0.08); overflow: hidden; min-height: 0; }
+.variant {
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  position: relative;
+  min-width: 0;
+}
+
+.variant-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.variant-label::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+
+/* SOFT — glassmorphic light, characteristic HeroUI */
+.variant-soft {
+  background:
+    radial-gradient(ellipse 70% 55% at 25% 15%, hsla(var(--accent-h, 215), var(--accent-s, 70%), 75%, 0.40), transparent 65%),
+    radial-gradient(ellipse 65% 50% at 80% 90%, hsla(calc(var(--accent-h, 215) + 50), var(--accent-s, 70%), 75%, 0.28), transparent 65%),
+    #f6f7fb;
+}
+/* CRISP — flat, professional */
+.variant-crisp { background: #f4f5f7; }
+/* VIVID — bold, energetic */
+.variant-vivid {
+  background:
+    radial-gradient(ellipse 100% 80% at 50% 0%, hsla(var(--accent-h, 215), var(--accent-s, 70%), 86%, 0.65) 0%, #fafbfd 65%);
+}
+
+.preview-card { margin: auto 0; width: 100%; max-width: 320px; }
+
+/* Prompt section (chrome) */
+.prompt-section { background: var(--panel); border-top: 1px solid var(--border); padding: 14px 20px 16px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: stretch; max-height: 280px; }
+.prompt-tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+.prompt-tab { background: transparent; border: 1px solid var(--border); color: var(--text-dim); padding: 4px 10px; border-radius: 5px; font-size: 11px; cursor: pointer; font-family: var(--sans); font-weight: 500; transition: all 0.12s; }
+.prompt-tab:hover { color: var(--text); border-color: var(--border-strong); }
+.prompt-tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+.prompt-text { background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px; padding: 12px 14px; font-family: var(--sans); font-size: 12.5px; color: var(--text); line-height: 1.55; white-space: pre-wrap; max-height: 200px; overflow-y: auto; }
+.prompt-text::-webkit-scrollbar { width: 6px; }
+.prompt-text::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 3px; }
+.copy-btn { align-self: end; background: var(--text); color: var(--bg); border: none; padding: 9px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--sans); white-space: nowrap; transition: opacity 0.12s; }
+.copy-btn:hover { opacity: 0.85; }
+
+@media (max-width: 1100px) { .previews { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="controls">
+    <div class="brand">Synergi · HeroUI</div>
+    <div class="brand-sub">light · 3 directions</div>
+
+    <section class="section">
+      <div style="font-size:12px; color:var(--text-dim); line-height:1.55; padding:10px 12px; background:var(--panel-2); border:1px solid var(--border); border-radius:7px;">
+        Three HeroUI directions, all light-themed. <span style="color:var(--text); font-weight:500;">Soft</span> is HeroUI's signature glassmorphic feel; <span style="color:var(--text); font-weight:500;">Crisp</span> is flatter and more business-like; <span style="color:var(--text); font-weight:500;">Vivid</span> leans into bold gradients.
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">Brand color presets</div>
+      <div class="presets">
+        <button class="preset-btn" data-preset="sky">Sky</button>
+        <button class="preset-btn" data-preset="sunset">Sunset</button>
+        <button class="preset-btn" data-preset="mint">Mint</button>
+        <button class="preset-btn" data-preset="lavender">Lavender</button>
+        <button class="preset-btn" data-preset="mono">Mono</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">Synergi Component</div>
+      <select id="component">
+        <option value="card">Kanban Issue Card</option>
+        <option value="filter">Filter Bar</option>
+        <option value="activity">Activity Feed</option>
+        <option value="comment">Comment</option>
+      </select>
+    </section>
+
+    <section class="section">
+      <div class="section-title">Tokens</div>
+      <div class="control">
+        <label>Accent hue <span class="value" id="hue-val">215°</span></label>
+        <input type="range" id="hue" min="0" max="360" value="215">
+      </div>
+      <div class="control">
+        <label>Saturation <span class="value" id="sat-val">70%</span></label>
+        <input type="range" id="sat" min="0" max="100" value="70">
+      </div>
+      <div class="control">
+        <label>Density <span class="value" id="density-val">balanced</span></label>
+        <input type="range" id="density" min="0" max="100" value="50">
+      </div>
+      <div class="control">
+        <label>Radius <span class="value" id="radius-val">rounded</span></label>
+        <input type="range" id="radius" min="0" max="100" value="55">
+      </div>
+      <div class="control">
+        <label>Shadow depth <span class="value" id="shadow-val">subtle</span></label>
+        <input type="range" id="shadow" min="0" max="100" value="35">
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">Note</div>
+      <div style="font-size:12px; color:var(--text-dim); line-height:1.55;">
+        Synergi's spec at <span style="font-family:var(--mono); font-size:11px; color:var(--text);">docs/superpowers/specs/2026-05-03-synergi-design.md</span> §"Why Radix from Scratch" rejected HeroUI for design control. Going with HeroUI overrides that — update the spec too if this sticks.
+      </div>
+    </section>
+  </aside>
+
+  <main class="preview-area">
+    <div class="previews">
+      <div class="variant variant-soft" style="--accent-h:215; --accent-s:70%;">
+        <div class="variant-label" style="color:#5b6cff;">Soft · Glassmorphic</div>
+        <div class="preview-card" id="preview-soft"></div>
+      </div>
+      <div class="variant variant-crisp">
+        <div class="variant-label" style="color:#475569;">Crisp · Flat</div>
+        <div class="preview-card" id="preview-crisp"></div>
+      </div>
+      <div class="variant variant-vivid" style="--accent-h:215; --accent-s:70%;">
+        <div class="variant-label" style="color:#7c3aed;">Vivid · Bold</div>
+        <div class="preview-card" id="preview-vivid"></div>
+      </div>
+    </div>
+
+    <div class="prompt-section">
+      <div style="min-width:0;">
+        <div class="prompt-tabs">
+          <button class="prompt-tab active" data-target="soft">Soft</button>
+          <button class="prompt-tab" data-target="crisp">Crisp</button>
+          <button class="prompt-tab" data-target="vivid">Vivid</button>
+        </div>
+        <div class="prompt-text" id="prompt"></div>
+      </div>
+      <button class="copy-btn" id="copy">Copy prompt</button>
+    </div>
+  </main>
+</div>
+
+<script>
+// ===== State =====
+const DEFAULTS = { component: 'card', hue: 215, sat: 70, density: 50, radius: 55, shadow: 35 };
+const PRESETS = {
+  sky:      { hue: 215, sat: 70, density: 50, radius: 55, shadow: 35 },  // default Synergi
+  sunset:   { hue: 340, sat: 80, density: 50, radius: 60, shadow: 50 },
+  mint:     { hue: 160, sat: 55, density: 50, radius: 55, shadow: 28 },
+  lavender: { hue: 270, sat: 55, density: 60, radius: 65, shadow: 25 },
+  mono:     { hue: 220, sat: 8,  density: 50, radius: 35, shadow: 20 },
+};
+const state = { ...DEFAULTS };
+let promptTarget = 'soft';
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+// ===== Icons =====
+const icons = {
+  comment: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  paperclip: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>`,
+  search: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>`,
+  filter: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>`,
+  arrowSmall: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>`,
+  more: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`,
+};
+
+// ===== Helpers =====
+function avatarStyle(t) {
+  return {
+    bg: t.style === 'crisp' ? t.accentSolid : t.accentBg,
+    ring: 'box-shadow:inset 0 1px 0 rgba(255,255,255,0.30);',
+  };
+}
+
+function cardCss(t) {
+  return `background:${t.cardBg};border:${t.cardBorder};border-radius:${t.cardRadius}px;padding:${t.cardPadding}px;box-shadow:${t.cardShadow};${t.cardExtra}color:${t.textPrimary};font-family:var(--sans);`;
+}
+
+// ===== Token systems — three light HeroUI variants =====
+function tokensSoft(s) {
+  // HeroUI's signature glassmorphic look
+  const radius = lerp(14, 22, s.radius / 100);
+  const padding = Math.round(lerp(20, 30, s.density / 100));
+  const sh = s.shadow / 100;
+  return {
+    style: 'soft',
+    cardBg: 'rgba(255, 255, 255, 0.72)',
+    cardBorder: '1px solid rgba(255, 255, 255, 0.95)',
+    cardShadow: `0 ${lerp(8,20,sh).toFixed(0)}px ${lerp(28,56,sh).toFixed(0)}px hsla(${s.hue}, ${s.sat}%, 50%, ${(0.10 + sh*0.10).toFixed(2)}), 0 1px 2px rgba(15, 23, 42, 0.04)`,
+    cardRadius: radius,
+    cardPadding: padding,
+    cardExtra: 'backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);',
+    accentBg: `linear-gradient(135deg, hsl(${s.hue}, ${s.sat}%, 58%), hsl(${(s.hue+40)%360}, ${s.sat}%, 56%))`,
+    accentSolid: `hsl(${s.hue}, ${s.sat}%, 55%)`,
+    accentText: `hsl(${s.hue}, ${Math.min(100, s.sat+10)}%, 42%)`,
+    accentShadow: `0 6px 18px hsla(${s.hue}, ${s.sat}%, 50%, ${(0.30 + sh*0.15).toFixed(2)}), inset 0 1px 0 hsla(0,0%,100%,0.30)`,
+    buttonRadius: Math.max(8, radius * 0.6),
+    textPrimary: 'hsl(220, 18%, 13%)',
+    textSecondary: 'hsl(220, 10%, 38%)',
+    textMuted: 'hsl(220, 8%, 56%)',
+    innerBg: 'hsla(220, 14%, 96%, 0.6)',
+    innerBorder: 'rgba(15, 23, 42, 0.06)',
+    chipBg: `hsla(${s.hue}, ${s.sat}%, 55%, 0.14)`,
+    chipText: `hsl(${s.hue}, ${Math.min(100, s.sat)}%, 38%)`,
+    monoFamily: 'var(--mono)',
+    titleWeight: 700,
+    priorityP0: { bg: 'rgba(239, 68, 68, 0.10)', text: '#dc2626', border: '1px solid rgba(239,68,68,0.20)' },
+  };
+}
+
+function tokensCrisp(s) {
+  // Flat, business-like, less glass
+  const radius = lerp(8, 12, s.radius / 100);
+  const padding = Math.round(lerp(18, 26, s.density / 100));
+  const sh = s.shadow / 100;
+  return {
+    style: 'crisp',
+    cardBg: '#ffffff',
+    cardBorder: '1px solid rgba(15, 23, 42, 0.08)',
+    cardShadow: sh < 0.12 ? '0 1px 2px rgba(15, 23, 42, 0.04)' : `0 1px 2px rgba(15, 23, 42, ${(0.04 + sh*0.04).toFixed(2)}), 0 ${Math.round(lerp(4,12,sh))}px ${Math.round(lerp(12,24,sh))}px rgba(15, 23, 42, ${(0.04 + sh*0.06).toFixed(2)})`,
+    cardRadius: radius,
+    cardPadding: padding,
+    cardExtra: '',
+    accentBg: `hsl(${s.hue}, ${s.sat}%, 50%)`,
+    accentSolid: `hsl(${s.hue}, ${s.sat}%, 50%)`,
+    accentText: `hsl(${s.hue}, ${Math.min(100, s.sat+5)}%, 40%)`,
+    accentShadow: `0 1px 2px hsla(${s.hue}, ${s.sat}%, 30%, 0.20), 0 4px 10px hsla(${s.hue}, ${s.sat}%, 50%, ${(0.18 + sh*0.10).toFixed(2)})`,
+    buttonRadius: Math.max(6, radius * 0.7),
+    textPrimary: 'hsl(220, 25%, 11%)',
+    textSecondary: 'hsl(220, 14%, 36%)',
+    textMuted: 'hsl(220, 10%, 54%)',
+    innerBg: 'hsl(220, 14%, 96%)',
+    innerBorder: 'hsl(220, 14%, 90%)',
+    chipBg: `hsla(${s.hue}, ${s.sat}%, 50%, 0.10)`,
+    chipText: `hsl(${s.hue}, ${Math.min(100, s.sat)}%, 36%)`,
+    monoFamily: 'var(--mono)',
+    titleWeight: 600,
+    priorityP0: { bg: 'transparent', text: '#dc2626', border: '1px solid rgba(239,68,68,0.40)' },
+  };
+}
+
+function tokensVivid(s) {
+  // Bold, energetic, gradient-forward
+  const radius = lerp(16, 24, s.radius / 100);
+  const padding = Math.round(lerp(22, 32, s.density / 100));
+  const sh = s.shadow / 100;
+  return {
+    style: 'vivid',
+    cardBg: `linear-gradient(135deg, #ffffff 0%, hsla(${s.hue}, ${Math.min(100, s.sat+5)}%, 96%, 1) 100%)`,
+    cardBorder: `1px solid hsla(${s.hue}, ${Math.min(100, s.sat)}%, 88%, 0.85)`,
+    cardShadow: `0 ${lerp(12,30,sh).toFixed(0)}px ${lerp(36,72,sh).toFixed(0)}px hsla(${s.hue}, ${s.sat}%, 40%, ${(0.14 + sh*0.16).toFixed(2)}), inset 0 1px 0 #ffffff`,
+    cardRadius: radius,
+    cardPadding: padding,
+    cardExtra: '',
+    accentBg: `linear-gradient(135deg, hsl(${s.hue}, ${s.sat}%, 56%) 0%, hsl(${(s.hue+50)%360}, ${s.sat}%, 56%) 100%)`,
+    accentSolid: `hsl(${s.hue}, ${s.sat}%, 52%)`,
+    accentText: `hsl(${s.hue}, ${Math.min(100, s.sat+5)}%, 38%)`,
+    accentShadow: `0 10px 28px hsla(${s.hue}, ${s.sat}%, 50%, ${(0.40 + sh*0.20).toFixed(2)}), inset 0 1px 0 hsla(0,0%,100%,0.35)`,
+    buttonRadius: Math.max(10, radius * 0.55),
+    textPrimary: 'hsl(220, 28%, 10%)',
+    textSecondary: 'hsl(220, 14%, 32%)',
+    textMuted: 'hsl(220, 10%, 50%)',
+    innerBg: `hsla(${s.hue}, ${Math.min(100, s.sat)}%, 96%, 0.7)`,
+    innerBorder: `hsla(${s.hue}, ${Math.min(100, s.sat)}%, 86%, 0.7)`,
+    chipBg: `linear-gradient(135deg, hsla(${s.hue}, ${s.sat}%, 55%, 0.16), hsla(${(s.hue+40)%360}, ${s.sat}%, 55%, 0.10))`,
+    chipText: `hsl(${s.hue}, ${Math.min(100, s.sat)}%, 36%)`,
+    monoFamily: 'var(--mono)',
+    titleWeight: 700,
+    priorityP0: { bg: 'linear-gradient(135deg, rgba(239,68,68,0.14), rgba(239,68,68,0.06))', text: '#b91c1c', border: '1px solid rgba(239,68,68,0.22)' },
+  };
+}
+
+// ===== Renderers (Synergi components) =====
+function renderIssueCard(t) {
+  const av = avatarStyle(t);
+  const p = t.priorityP0;
+  return `<div style="${cardCss(t)} cursor:pointer;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+      <span style="font-family:${t.monoFamily}; font-size:11px; color:${t.textMuted}; letter-spacing:0.02em;">SYN-247</span>
+      <span style="font-size:10px; padding:2px 7px; border-radius:4px; background:${p.bg}; border:${p.border}; color:${p.text}; font-weight:700; letter-spacing:0.06em;">P0</span>
+    </div>
+    <div style="font-size:14px; font-weight:${t.titleWeight}; line-height:1.4; margin-bottom:${Math.round(lerp(12,16,state.density/100))}px; color:${t.textPrimary}; letter-spacing:-0.005em;">Drag-and-drop reorder doesn't persist across page refreshes</div>
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:12px; font-size:11.5px; color:${t.textMuted};">
+        <div style="display:flex; align-items:center; gap:4px;">${icons.comment}<span>3</span></div>
+        <div style="display:flex; align-items:center; gap:4px;">${icons.paperclip}<span>1</span></div>
+      </div>
+      <div style="width:24px; height:24px; border-radius:50%; background:${av.bg}; display:flex; align-items:center; justify-content:center; color:#fff; font-size:9.5px; font-weight:700; ${av.ring}">FE</div>
+    </div>
+  </div>`;
+}
+
+function renderFilterBar(t) {
+  const containerCss = `background:${t.cardBg};border:${t.cardBorder};border-radius:${t.cardRadius}px;padding:${Math.round(lerp(10,14,state.density/100))}px;box-shadow:${t.cardShadow};${t.cardExtra}color:${t.textPrimary};font-family:var(--sans);`;
+  const inputRadius = Math.max(6, t.cardRadius * 0.6);
+
+  const chip = (label, count, active = false) => {
+    const bg = active ? t.chipBg : 'transparent';
+    const color = active ? t.chipText : t.textSecondary;
+    const border = active ? (t.style === 'crisp' ? `1px solid ${t.innerBorder}` : 'none') : `1px solid ${t.innerBorder}`;
+    return `<span style="font-size:11.5px; padding:4px 10px; border-radius:999px; background:${bg}; color:${color}; border:${border}; font-weight:${active ? 600 : 500}; cursor:pointer; white-space:nowrap;">${label}<span style="opacity:0.55; margin-left:5px; font-family:${t.monoFamily}; font-size:10.5px;">${count}</span></span>`;
+  };
+
+  return `<div style="${containerCss}">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+      <div style="flex:1; display:flex; align-items:center; gap:8px; padding:7px 10px; background:${t.innerBg}; border:1px solid ${t.innerBorder}; border-radius:${inputRadius}px; color:${t.textMuted};">
+        ${icons.search}<span style="font-size:12.5px;">Search issues...</span>
+      </div>
+      <button style="background:transparent; border:1px solid ${t.innerBorder}; color:${t.textSecondary}; padding:7px 11px; border-radius:${inputRadius}px; font-size:12px; display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-family:var(--sans);">${icons.filter} Filter</button>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+      ${chip('All', 12, true)}
+      ${chip('Todo', 5)}
+      ${chip('In progress', 4)}
+      ${chip('Done', 3)}
+    </div>
+  </div>`;
+}
+
+function renderActivityFeed(t) {
+  const av = avatarStyle(t);
+  const keyStyle = `color:${t.textPrimary}; font-family:${t.monoFamily}; font-size:11.5px; background:${t.innerBg}; padding:1px 5px; border-radius:3px;`;
+  const statusPill = label => `<span style="font-size:10.5px; padding:1px 6px; border-radius:3px; background:${t.innerBg}; color:${t.textSecondary}; border:1px solid ${t.innerBorder}; font-weight:500;">${label}</span>`;
+
+  const entries = [
+    { actor: 'AC', name: 'Aria Chen', body: `moved <span style="${keyStyle}">SYN-247</span> ${statusPill('Todo')} ${icons.arrowSmall} ${statusPill('In progress')}`, time: '2m ago' },
+    { actor: 'ML', name: 'Marcus Lee', body: `commented on <span style="${keyStyle}">SYN-241</span>`, time: '14m ago' },
+    { actor: 'SK', name: 'Sara Kim', body: `assigned <span style="${keyStyle}">SYN-239</span> to herself`, time: '1h ago' },
+  ];
+
+  const pad = Math.round(lerp(8, 12, state.density / 100));
+  return `<div style="${cardCss(t)}">
+    <div style="font-size:11px; font-weight:600; color:${t.textMuted}; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:8px;">Activity</div>
+    ${entries.map((e, i) => `
+      <div style="display:flex; gap:10px; padding:${pad}px 0; ${i < entries.length - 1 ? `border-bottom:1px solid ${t.innerBorder};` : 'padding-bottom:0;'} ${i === 0 ? 'padding-top:4px;' : ''}">
+        <div style="width:26px; height:26px; border-radius:50%; background:${av.bg}; display:flex; align-items:center; justify-content:center; color:#fff; font-size:9.5px; font-weight:700; flex-shrink:0; ${av.ring}">${e.actor}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:12.5px; line-height:1.55; color:${t.textSecondary};"><span style="color:${t.textPrimary}; font-weight:${t.titleWeight};">${e.name}</span> ${e.body}</div>
+          <div style="font-size:11px; color:${t.textMuted}; margin-top:2px;">${e.time}</div>
+        </div>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+function renderComment(t) {
+  const av = avatarStyle(t);
+  const codeStyle = `background:${t.innerBg}; padding:1px 5px; border-radius:3px; font-family:${t.monoFamily}; font-size:11.5px; color:${t.textPrimary};`;
+  return `<div style="${cardCss(t)}">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+      <div style="width:30px; height:30px; border-radius:50%; background:${av.bg}; display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; font-weight:700; flex-shrink:0; ${av.ring}">ML</div>
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; align-items:baseline; gap:8px;">
+          <span style="font-size:13px; font-weight:${t.titleWeight}; color:${t.textPrimary};">Marcus Lee</span>
+          <span style="font-size:11px; color:${t.textMuted};">commented · 14m ago</span>
+        </div>
+      </div>
+      <button style="background:transparent; border:none; color:${t.textMuted}; cursor:pointer; padding:4px;">${icons.more}</button>
+    </div>
+    <div style="font-size:13px; line-height:1.6; color:${t.textSecondary}; margin-bottom:12px;">Reproduced — looks like the optimistic update path doesn't sync to <code style="${codeStyle}">localStorage</code>. I'll patch the XState <code style="${codeStyle}">boardMachine</code> persist action.</div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <span style="font-size:11px; padding:3px 9px; border-radius:999px; background:${t.chipBg}; color:${t.chipText}; cursor:pointer; font-weight:500;">👍 2</span>
+      <button style="font-size:11px; padding:3px 9px; border-radius:999px; background:transparent; color:${t.textMuted}; border:1px solid ${t.innerBorder}; cursor:pointer; font-family:var(--sans);">+ Reply</button>
+    </div>
+  </div>`;
+}
+
+const RENDERERS = {
+  card: renderIssueCard,
+  filter: renderFilterBar,
+  activity: renderActivityFeed,
+  comment: renderComment,
+};
+
+// ===== Main render =====
+function renderPreview() {
+  const fn = RENDERERS[state.component];
+  document.getElementById('preview-soft').innerHTML = fn(tokensSoft(state));
+  document.getElementById('preview-crisp').innerHTML = fn(tokensCrisp(state));
+  document.getElementById('preview-vivid').innerHTML = fn(tokensVivid(state));
+  ['variant-soft', 'variant-vivid'].forEach(cls => {
+    const el = document.querySelector('.' + cls);
+    if (el) {
+      el.style.setProperty('--accent-h', state.hue);
+      el.style.setProperty('--accent-s', state.sat + '%');
+    }
+  });
+}
+
+// ===== Prompt builders =====
+function describeDensity(d) { return d < 25 ? 'compact' : d < 60 ? 'balanced' : d < 80 ? 'roomy' : 'airy'; }
+function describeRadius(r) { return r < 20 ? 'sharp' : r < 55 ? 'softly rounded' : r < 80 ? 'rounded' : 'pillowy'; }
+function describeShadow(s) { return s < 15 ? 'flat with no shadow' : s < 50 ? 'a subtle shadow for depth' : s < 80 ? 'a medium shadow for elevation' : 'a pronounced shadow'; }
+function colorName(hue, sat) {
+  if (sat < 18) return 'neutral gray';
+  const ranges = [[0,15,'crimson'],[15,40,'amber'],[40,65,'gold'],[65,150,'green'],[150,195,'teal'],[195,235,'blue'],[235,280,'indigo'],[280,320,'violet'],[320,360,'pink']];
+  for (const [a, b, n] of ranges) if (hue >= a && hue < b) return n;
+  return 'crimson';
+}
+
+const componentNames = {
+  card:     'kanban issue card (frontend/src/components/board/card.tsx)',
+  filter:   'filter bar (frontend/src/components/filters/filter-bar.tsx)',
+  activity: 'activity feed (frontend/src/components/issue/activity-log.tsx)',
+  comment:  'comment component (frontend/src/components/issue/comment-list.tsx)',
+};
+const componentBriefs = {
+  card:     'Renders an Issue (key, title, P0/P1/P2 priority, role-initial assignee avatar, comment + link counts). Drop target for the kanban column.',
+  filter:   'Search input + status chips (Todo / In progress / Done with counts) + Filter button. Reads/writes URL state via TanStack Router.',
+  activity: 'Reads ActivityLog from /issues/{key}/activity via TanStack Query. Renders avatar, attributed action with embedded SYN-key, timestamp.',
+  comment:  'Single comment: avatar, name, timestamp, Markdown body with inline code, reactions, reply action. Edit/delete behind a more menu.',
+};
+
+function commonContext() {
+  return {
+    c: colorName(state.hue, state.sat),
+    name: componentNames[state.component],
+    brief: componentBriefs[state.component],
+    density: describeDensity(state.density),
+    radius: describeRadius(state.radius),
+    shadow: describeShadow(state.shadow),
+    hue: state.hue,
+    sat: state.sat,
+  };
+}
+
+const synergiAnchors = `
+── Synergi-specific tokens ──
+• Issue keys (SYN-247): font-mono text-[11px] text-default-500 tracking-tight
+• Priority badges: P0 = red, P1 = amber, P2 = default — express through HeroUI's Chip color prop
+• Status pills (Todo / In progress / Done): variant="flat" muted by default, variant="solid" only when selected
+• Avatars: 24-30px, role initials (FE, BE, TL, EIR, APM, QA, UI, SMM) — use HeroUI Avatar with custom name prop
+
+── Render purity (spec §"Render Logic vs Effect Logic") ──
+Component is pure: (props) → JSX. No useState. Drag/drop, dialog open/close, optimistic updates live in XState machines (machines/board.machine.ts, machines/ui/dialog.machine.ts). Server data via TanStack Query hooks in api/issues.ts.
+
+── Verify ──
+Run \`make lint-frontend types-frontend test-frontend\`. Add a Storybook story with named states (todo / in-progress / done × p0 / p1 / p2). Cap props at 3–5 (spec §"Deep Components, Shallow Props"). Accessibility is a constraint — HeroUI primitives ship with focus rings, but verify keyboard nav on every interactive surface.`;
+
+function promptForSoft() {
+  const x = commonContext();
+  const radiusPx = Math.round(lerp(14, 22, state.radius / 100));
+  return [
+    `Build the Synergi ${x.name} using HeroUI in light mode with the "Soft" direction — glassmorphic, characteristic HeroUI feel.`,
+    ``,
+    `Component: ${x.brief}`,
+    ``,
+    `── Surface ──`,
+    `Translucent white panel: \`bg-white/72 backdrop-blur-xl\` with a 1px white-95% top edge for the glass highlight. ${cap(x.radius)} corners (\`rounded-[${radiusPx}px]\`). ${cap(x.density)} padding. ${cap(x.shadow)} tinted with the brand: \`shadow-[0_${Math.round(lerp(8,20,state.shadow/100))}px_${Math.round(lerp(28,56,state.shadow/100))}px_hsl(${x.hue}_${x.sat}%_50%_/_${(0.10 + state.shadow/100*0.10).toFixed(2)})]\`.`,
+    ``,
+    `Page background needs a soft tinted radial gradient for the glass to read: \`bg-[radial-gradient(ellipse_70%_55%_at_25%_15%,hsl(${x.hue}_${x.sat}%_75%_/_0.40),transparent),...]\` over zinc-50.`,
+    ``,
+    `── Color ──`,
+    `Brand: ${x.c} at HSL ${x.hue}° ${x.sat}%. Configure in HeroUI's theme: \`colors.primary: { DEFAULT: 'hsl(${x.hue} ${x.sat}% 55%)', 600: 'hsl(${(x.hue+40)%360} ${x.sat}% 56%)' }\`. Primary buttons use a 135° gradient from primary to primary-600 with a soft glow + inset white-30% top highlight. Big numbers / featured titles can use the same gradient as -webkit-text-fill-color.`,
+    ``,
+    `── Type ──`,
+    `Inter / HeroUI default. Titles font-bold (700), tracking-tight. Eyebrow labels text-[11px] uppercase tracking-[0.06em] text-default-500.`,
+    synergiAnchors,
+  ].join('\n');
+}
+
+function promptForCrisp() {
+  const x = commonContext();
+  const radiusPx = Math.round(lerp(8, 12, state.radius / 100));
+  return [
+    `Build the Synergi ${x.name} using HeroUI in light mode with the "Crisp" direction — flat, business-like, less glass.`,
+    ``,
+    `Component: ${x.brief}`,
+    ``,
+    `── Surface ──`,
+    `Solid white card: \`bg-white border border-zinc-900/8\`. ${cap(x.radius)} corners (\`rounded-[${radiusPx}px]\`). ${cap(x.density)} padding. Thin ground shadow only: \`shadow-[0_1px_2px_rgb(15_23_42_/_0.04),0_${Math.round(lerp(4,12,state.shadow/100))}px_${Math.round(lerp(12,24,state.shadow/100))}px_rgb(15_23_42_/_${(0.04 + state.shadow/100*0.06).toFixed(2)})]\`.`,
+    ``,
+    `Page background: solid \`bg-zinc-100\` (#f4f5f7) — no radial wash. The card stands out by contrast, not by blur.`,
+    ``,
+    `── Color ──`,
+    `Brand: ${x.c} at HSL ${x.hue}° ${x.sat}% 50%. Buttons are flat solid: \`bg-primary text-white\` with a tiny accent-tinted shadow only. No gradients on the surface or the button. Hover dims to primary-600.`,
+    ``,
+    `── Type ──`,
+    `Inter / system. Titles font-semibold (600) — resist 700, this direction is restrained. Numbers font-bold but plain color, no gradient text. Use text-zinc-500 / text-zinc-700 for hierarchy.`,
+    ``,
+    `Use HeroUI Card / Button (variant="solid") / Chip (variant="flat") / Avatar / Input — but in this direction you should resist HeroUI's gradient and shadow defaults. Configure the theme to neutralize them.`,
+    synergiAnchors,
+  ].join('\n');
+}
+
+function promptForVivid() {
+  const x = commonContext();
+  const radiusPx = Math.round(lerp(16, 24, state.radius / 100));
+  return [
+    `Build the Synergi ${x.name} using HeroUI in light mode with the "Vivid" direction — bold, energetic, gradient-forward.`,
+    ``,
+    `Component: ${x.brief}`,
+    ``,
+    `── Surface ──`,
+    `White-to-tinted gradient card: \`bg-gradient-to-br from-white to-[hsl(${x.hue}_${Math.min(100, x.sat+5)}%_96%)] border border-[hsl(${x.hue}_${x.sat}%_88%/_0.85)]\`. ${cap(x.radius)} corners (\`rounded-[${radiusPx}px]\`) — pillowy and confident. ${cap(x.density)} padding. Pronounced colored shadow: \`shadow-[0_${Math.round(lerp(12,30,state.shadow/100))}px_${Math.round(lerp(36,72,state.shadow/100))}px_hsl(${x.hue}_${x.sat}%_40%_/_${(0.14 + state.shadow/100*0.16).toFixed(2)}),inset_0_1px_0_white]\`.`,
+    ``,
+    `Page background: a strong color wash from the top — \`bg-[radial-gradient(ellipse_100%_80%_at_50%_0%,hsl(${x.hue}_${x.sat}%_86%_/_0.65),#fafbfd_65%)]\`.`,
+    ``,
+    `── Color ──`,
+    `Brand: ${x.c} at HSL ${x.hue}° ${x.sat}%. Primary buttons use a 135° gradient that sweeps across hues — accent → accent+50° — with a deep colored glow (28px blur, 40% opacity) and inset white-35% top highlight. Chips also use gradient backgrounds at low opacity.`,
+    ``,
+    `── Type ──`,
+    `Inter / HeroUI default. Titles font-bold (700), tracking-tight. Numbers can use gradient text fill for that signature HeroUI energy.`,
+    ``,
+    `Use HeroUI Card, Button (variant="shadow"), Chip (variant="shadow" or custom gradient), Avatar with brand gradient ring. This direction leans hardest into HeroUI's defaults — let the framework's energy show through.`,
+    synergiAnchors,
+  ].join('\n');
+}
+
+const PROMPT_FNS = { soft: promptForSoft, crisp: promptForCrisp, vivid: promptForVivid };
+function updatePrompt() { document.getElementById('prompt').textContent = PROMPT_FNS[promptTarget](); }
+
+// ===== Labels =====
+function updateLabels() {
+  document.getElementById('hue-val').textContent = state.hue + '°';
+  document.getElementById('sat-val').textContent = state.sat + '%';
+  document.getElementById('density-val').textContent = describeDensity(state.density);
+  document.getElementById('radius-val').textContent = describeRadius(state.radius);
+  document.getElementById('shadow-val').textContent =
+    state.shadow < 15 ? 'flat' :
+    state.shadow < 50 ? 'subtle' :
+    state.shadow < 80 ? 'medium' : 'pronounced';
+}
+
+function updateAll() { updateLabels(); renderPreview(); updatePrompt(); }
+
+// ===== Wiring =====
+['hue', 'sat', 'density', 'radius', 'shadow'].forEach(key => {
+  document.getElementById(key).addEventListener('input', e => {
+    state[key] = parseInt(e.target.value);
+    updateAll();
+  });
+});
+
+document.getElementById('component').addEventListener('change', e => {
+  state.component = e.target.value;
+  updateAll();
+});
+
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const p = PRESETS[btn.dataset.preset];
+    Object.assign(state, p);
+    Object.keys(p).forEach(k => {
+      const el = document.getElementById(k);
+      if (el) el.value = p[k];
+    });
+    updateAll();
+  });
+});
+
+document.querySelectorAll('.prompt-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.prompt-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    promptTarget = tab.dataset.target;
+    updatePrompt();
+  });
+});
+
+document.getElementById('copy').addEventListener('click', () => {
+  const text = document.getElementById('prompt').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy');
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.style.background = '#86efac';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 1200);
+  });
+});
+
+updateAll();
+</script>
+</body>
+</html>
