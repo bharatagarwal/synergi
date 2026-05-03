@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+
+# Node
+node_modules/
+.turbo/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Superpowers brainstorm sessions
+.superpowers/
+
+# Environment
+.env
+.env.local
+
+# Build
+build/
+*.db
