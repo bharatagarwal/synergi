@@ -1,0 +1,1 @@
+"""Synergi test suite."""
